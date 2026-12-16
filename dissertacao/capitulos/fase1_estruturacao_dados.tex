@@ -1,0 +1,181 @@
+% ---------------------------------------------------------------------------
+% Incremento metodológico da Fase 1: conversão, transformação e estrutura
+% da instância.
+% ---------------------------------------------------------------------------
+
+\subsubsection{Fase 1 como construção da instância de otimização}
+\label{sec:fase1_instancia}
+
+A Fase 1 exerce duas funções complementares na arquitetura proposta. A primeira é computacional: reduzir o conjunto de combinações que seria entregue diretamente ao modelo exato. A segunda é representacional: converter dados orbitais, geometrias, máscaras e metadados em uma instância estruturada de decisão. Essa segunda função é particularmente importante porque os parâmetros utilizados pelo PLIM não existem de forma pronta nos arquivos de entrada. Eles são derivados a partir de operações espaciais e de verificações realizadas antes da otimização.
+
+O catálogo inicial contém um conjunto de cenas candidatas que, na formulação matemática, são referenciadas pelo conjunto de índices $I$. Cada $i \in I$ identifica uma única cena e funciona como chave para recuperar seus atributos: data de aquisição $t_i$, informação orbital, geometria, máscara de probabilidade de nuvens e informação de validade dos pixels. Consequentemente, os subscritos de $A_i$, $P_i$, $N_i$, $Q_i$ e $E_i$ indicam sempre a cena à qual a grandeza pertence. O símbolo $i$ é, portanto, um índice de identificação da imagem dentro do catálogo, e não uma variável física adicional. No contexto desta dissertação, a cena não é utilizada apenas como um arquivo raster: ela é transformada em uma unidade operacional descrita por atributos que permitem compará-la com outras cenas sobre a mesma Área de Interesse.
+
+Essa transformação começa pela relação espacial entre a cena e a geometria $A$. A cobertura geográfica $A_i$ representa a fração da Área de Interesse alcançada pela observação. Em seguida, $P_i$ registra a proporção de pixels espacialmente válidos dentro da região considerada, enquanto $N_i$ representa a proporção afetada por nuvens conforme a máscara de probabilidade adotada pelo processamento. A literatura recente de Observação da Terra também trata a cobertura espacial e temporal limpa como uma propriedade mensurável das séries Sentinel-2, obtida a partir de camadas de classificação de cena e relacionada diretamente à disponibilidade analítica das observações \cite{sanchez2024coverage}.
+
+Os atributos $A_i$, $P_i$ e $N_i$ são, portanto, medidas distintas. Uma cena pode apresentar grande interseção geométrica com a Área de Interesse e, simultaneamente, baixa utilidade observacional devido à presença de nuvens ou regiões sem dados. De forma inversa, uma cena com baixa obstrução pode contribuir pouco para o mosaico se sua interseção espacial for pequena. A Fase 1 precisa preservar essas dimensões separadamente antes de combiná-las em métricas derivadas.
+
+O fator de qualidade $Q_i$, definido na Equação~\ref{eq:fator_qualidade}, combina validade espacial e cobertura de nuvens. A cobertura efetiva $E_i$, definida na Equação~\ref{eq:fator_efetividade}, relaciona a cobertura geográfica à proporção de pixels válidos. Assim, a passagem de $(A_i,P_i,N_i)$ para $(Q_i,E_i)$ constitui uma transformação explícita dos dados observacionais em parâmetros de decisão. Essa passagem é central para a rastreabilidade do método: sempre que um índice é priorizado pela heurística, deve ser possível relacionar essa decisão aos atributos que produziram suas métricas.
+
+\subsubsection{Seleção, verificação e transformação dos dados}
+\label{sec:fase1_transformacao}
+
+A construção da instância inicia pela delimitação do recorte espacial e temporal. Para cada Área de Interesse, o catálogo inicial é restringido às cenas cuja geometria apresenta relação espacial com $A$ e cuja data pertence ao intervalo considerado. A grade MGRS organiza os produtos Sentinel-2 em \textit{tiles} fixas; por isso, uma mesma Área de Interesse pode demandar cenas pertencentes a \textit{tiles} adjacentes. Essa condição impede que a presença de um arquivo no catálogo seja interpretada, isoladamente, como evidência de cobertura útil da região.
+
+A etapa seguinte verifica a fração espacial efetivamente aproveitável. Regiões NoData devem ser tratadas separadamente da cobertura nominal da cena, pois uma imagem pode intersectar geometricamente a Área de Interesse e ainda assim conter porções sem resposta radiométrica válida. Essa distinção é representada por $P_i$. Ao mesmo tempo, a interferência atmosférica é representada por $N_i$. A manutenção dessas duas medidas antes do cálculo de $Q_i$ evita que ausência de dados e obstrução atmosférica sejam tratadas como um único fenômeno.
+
+A transformação para $Q_i=(1-N_i)P_i$ produz um fator adimensional no qual a qualidade observacional diminui quando aumenta a cobertura de nuvens ou quando diminui a proporção de pixels válidos. A cobertura efetiva $E_i=A_iP_i$ representa, de forma separada, a fração da Área de Interesse simultaneamente alcançada pela cena e composta por pixels válidos. A separação entre $Q_i$ e $E_i$ evita incorporar a cobertura de nuvens duas vezes na mesma medida e mantém distintas as dimensões de qualidade observacional e disponibilidade espacial.
+
+Essa decomposição permite interpretar a decisão heurística em três níveis. O primeiro nível é geométrico e responde quanto da Área de Interesse é alcançada pela cena. O segundo é observacional e responde quanto do conteúdo espacialmente disponível permanece válido e não coberto por nuvens. O terceiro é decisório e utiliza essas dimensões em critérios de aceitação, classificação e prioridade durante a formação dos mosaicos.
+
+A existência de métricas derivadas não elimina a necessidade de manter os atributos de origem. Pelo contrário, $Q_i$ e $E_i$ só são auditáveis quando $A_i$, $P_i$ e $N_i$ permanecem disponíveis ou quando sua regra de derivação é explicitamente registrada. O mesmo princípio vale para métricas agregadas dos mosaicos: cobertura consolidada, qualidade, nuvem e janela temporal devem poder ser relacionadas às cenas que compõem cada grupo.
+
+Na construção de um mosaico, a heurística parte de uma imagem base e procura observações compatíveis temporal e geometricamente. A compatibilidade temporal é restringida por $\Delta T_{\max}$, enquanto a contribuição espacial de uma nova cena é avaliada pelo incremento de cobertura. O limiar $\Delta A^{\min}$ evita adicionar imagens que pouco ampliem a região já representada. A meta $A_M^{\text{alvo}}$ define uma cobertura desejada para o grupo, enquanto $A_I^{\min}$ estabelece a cobertura geográfica mínima exigida para que um índice candidato seja considerado elegível pela heurística.
+
+Esse mecanismo torna a complementaridade espacial uma propriedade dinâmica da construção do mosaico. Uma cena não é avaliada apenas pela sua qualidade individual: sua utilidade depende também da região ainda não coberta pelo grupo em construção. Por isso, a efetividade individual é um critério de priorização, mas a permanência da cena no mosaico depende do ganho incremental e das restrições temporais.
+
+A separação entre atributos observados, atributos derivados e critérios de agrupamento estabelece também o ponto metodológico para a análise de sensibilidade. As simulações de Monte Carlo são aplicadas separadamente à cobertura de nuvens e à proporção de pixels válidos antes da formação dos mosaicos candidatos. Após cada perturbação, as métricas dependentes são recalculadas e a Fase~1 é executada novamente, permitindo observar alterações na aceitação e na prioridade dos índices e na composição dos grupos antes da aplicação do PLIM.
+
+
+\subsubsection{Normalização das métricas e níveis de representação}
+\label{sec:fase1_normalizacao}
+
+A auditabilidade da Fase 1 depende também da uniformidade das escalas utilizadas. Nos artefatos estruturados, cobertura geográfica, pixels válidos, cobertura de nuvens, fator de qualidade e efetividade são representados como proporções no intervalo $[0,1]$. Em tabelas e discussões de resultados, algumas dessas grandezas podem ser apresentadas em porcentagem para facilitar a leitura. A conversão entre as duas formas deve permanecer apenas como transformação de apresentação, sem alterar a definição da métrica. Assim, por exemplo, um valor armazenado como proporção não deve ser comparado diretamente a um limiar expresso em porcentagem sem a conversão correspondente.
+
+Essa distinção é especialmente relevante porque a Fase 1 combina atributos de naturezas diferentes. $A_i$, $P_i$ e $N_i$ descrevem propriedades associadas ao índice $i$ em relação à Área de Interesse; $Q_i$ e $E_i$ são métricas derivadas; $\Delta T_{\max}$ é um limite temporal; e $\Delta A^{\min}$, $A_M^{\text{alvo}}$ e $A_I^{\min}$ são parâmetros de decisão empregados, respectivamente, na incorporação de novos índices, na definição da meta de cobertura do mosaico e na elegibilidade dos índices candidatos. A utilização de símbolos próximos não significa que todas as grandezas possuam a mesma semântica. Preservar unidade, domínio e regra de derivação evita que um valor seja reutilizado em um contexto diferente daquele para o qual foi calculado.
+
+Outro aspecto importante é a passagem do nível da cena para o nível do mosaico. Os atributos com índice $i$ caracterizam observações individuais, enquanto os atributos com índice $j$ caracterizam alternativas já formadas pela heurística. A cobertura de um mosaico, por exemplo, não deve ser interpretada como simples soma das coberturas das cenas, pois as imagens podem apresentar sobreposição espacial. Da mesma forma, métricas agregadas de nuvem ou qualidade dependem da regra adotada para o grupo e devem permanecer associadas às cenas que o compõem. A estrutura da instância precisa, portanto, registrar não apenas os valores agregados, mas também a composição $I(j)$ que permite interpretá-los.
+
+Para cada mosaico candidato $j \in M$, a cobertura geométrica $A_j$ corresponde à proporção da Área de Interesse coberta pela união espacial das imagens pertencentes a $I(j)$, evitando a contagem duplicada das regiões de sobreposição. O fator $Q_j$ representa a qualidade média das imagens componentes do mosaico. A partir dessas grandezas, define-se o termo de cobertura e qualidade utilizado pela Fase~2 como $E_j=A_jQ_j$. Dessa forma, $A_j$ preserva a dimensão estritamente espacial do mosaico, enquanto $E_j$ incorpora simultaneamente cobertura e qualidade no termo positivo da função objetivo.
+
+Essa passagem envolve três operações principais: extração dos atributos espaciais e observacionais da cena, derivação das métricas $Q_i$ e $E_i$ e agregação das cenas em mosaicos candidatos. A preservação do vínculo entre esses níveis permite relacionar as métricas agregadas às observações que lhes deram origem.
+
+A mesma separação é útil para o desenho experimental. A intervenção ocorre nos atributos observacionais $N_i$ ou $P_i$, antes do cálculo das métricas derivadas, mantendo-se os demais atributos no valor do cenário de referência. Esse procedimento diferencia o experimento de uma alteração aplicada diretamente sobre $Q_i$ ou $E_i$ e preserva a cadeia de derivação da Fase~1. A cobertura geográfica $A_i$ e a janela temporal permanecem inalteradas nos cenários.
+
+
+\subsection{Propagação dos atributos até a decisão final}
+\label{sec:fase1_propagacao}
+
+A cadeia de processamento pode ser vista como uma sequência de dependências. A geometria da cena e da Área de Interesse condiciona $A_i$; a validade dos pixels condiciona $P_i$; a máscara de probabilidade de nuvens condiciona $N_i$; esses atributos determinam $Q_i$ e $E_i$; a efetividade e os critérios de compatibilidade influenciam a composição de $I(j)$; e o conjunto de grupos resultante define $M$, que constitui a entrada efetiva do modelo PLIM. Essa cadeia é importante porque uma alteração em uma etapa anterior pode modificar não apenas o valor de um parâmetro, mas a própria existência das alternativas disponíveis na Fase 2.
+
+No caso de $N_i$, uma mudança na estimativa de cobertura de nuvens altera diretamente $Q_i=(1-N_i)P_i$, enquanto $E_i=A_iP_i$ permanece inalterado quando $A_i$ e $P_i$ são mantidos fixos. A variação em $N_i$ pode alterar filtros associados à presença de nuvens e a avaliação de qualidade, modificando a aceitação, a prioridade e, por consequência, a composição dos mosaicos candidatos antes da resolução do PLIM.
+
+A mesma lógica se aplica a $P_i$. Regiões NoData não representam a mesma condição física que nuvens ou sombras, mas reduzem a disponibilidade de informação válida. Uma variação em $P_i$ propaga-se simultaneamente para $Q_i$ e $E_i$, podendo alterar a classificação entre índices centrais e complementares, a avaliação de qualidade e a formação dos grupos. Essa distinção justifica manter $P_i$ e $N_i$ como atributos separados.
+
+Já $A_i$ atua como elo entre qualidade observacional e relevância espacial. Uma cena de alta qualidade que cobre uma pequena parcela da Área de Interesse pode apresentar menor efetividade que uma cena de qualidade ligeiramente inferior, mas com cobertura muito maior. A heurística transforma esse compromisso em uma decisão operacional ao considerar, além de $E_i$, o ganho incremental sobre a região ainda não coberta. O resultado é uma instância em que as alternativas representam combinações espacialmente complementares e temporalmente compatíveis.
+
+Essa cadeia fornece a base para interpretar a análise de sensibilidade: alterações nos atributos de entrada podem modificar a aceitação, a prioridade ou a composição dos grupos antes da aplicação do PLIM. Como a formulação exata permanece inalterada, diferenças posteriores podem ser relacionadas às instâncias produzidas pela Fase~1.
+
+
+\subsubsection{Análise de sensibilidade da Fase 1}
+\label{sec:fase1_sensibilidade}
+
+A análise de sensibilidade observacional utiliza simulações de Monte Carlo aplicadas separadamente a $N_i$ e $P_i$, seguindo a lógica de métodos baseados em amostragem para propagar variações dos fatores de entrada ao longo do procedimento analisado \citep{helton2006sampling,pianosi2016sensitivity}. Para cada atributo são consideradas amplitudes máximas de $1$, $2{,}5$, $5$ e $10$ pontos percentuais. Em cada amplitude são executadas 30 repetições, nas quais cada índice recebe uma variação amostrada de distribuição uniforme no intervalo definido pela amplitude do cenário. Os valores perturbados permanecem limitados ao intervalo $[0,1]$. A distribuição uniforme é empregada como mecanismo de geração de cenários controlados de perturbação, não como uma estimativa empírica da distribuição probabilística do erro de cada atributo.
+
+Quando $N_i$ é perturbado, $Q_i$ é recalculado e a Fase~1 volta a executar os filtros e as regras de formação dos mosaicos. Quando $P_i$ é perturbado, são recalculados $Q_i$ e $E_i$, pois a proporção de pixels válidos participa das duas métricas. Em ambos os casos, a perturbação ocorre sobre os atributos do catálogo antes da heurística. A Fase~1 é então executada novamente, de forma que o conjunto $M$ pode assumir composição distinta da observada no cenário de referência.
+
+A janela temporal de cinco dias é mantida fixa em todos os experimentos. A cobertura geográfica $A_i$ também não é perturbada. Além dos cenários de Monte Carlo, o critério de cobertura efetiva utilizado para identificar um índice central é avaliado de forma determinística em 20\%, 30\% e 40\%, mantendo-se os demais critérios e a meta $A_M^{\text{alvo}}=85\%$ constantes. O valor de 30\% corresponde à configuração de referência da heurística.
+
+A meta de 85\% atua no nível do mosaico em construção, enquanto o critério de 30\% atua somente na identificação do índice central. A meta de cobertura do mosaico, portanto, não é a mesma condição utilizada para classificar o índice central de cada mosaico. A análise do critério de centralidade verifica o efeito dessa escolha sobre a quantidade e a composição dos mosaicos candidatos sem alterar $A_M^{\text{alvo}}=85\%$.
+
+Em todos os cenários, a Fase~2 permanece inalterada. O modelo PLIM recebe a instância produzida pela Fase~1 e é resolvido com a mesma função objetivo e as mesmas restrições. Assim, diferenças observadas na seleção final resultam da propagação das alterações introduzidas na construção dos mosaicos candidatos.
+
+
+\subsubsection{Estrutura da instância e dicionário de dados}
+\label{sec:fase1_estrutura_json}
+
+Após a filtragem e a transformação dos atributos, a Fase 1 persiste uma representação intermediária destinada à etapa de otimização. Nos artefatos analisados, essa representação utiliza arquivos JSON e é organizada em dois blocos conceituais principais: um catálogo de imagens aceitas e um conjunto de grupos de mosaicos candidatos. O catálogo preserva atributos no nível da cena; os grupos preservam relações entre cenas e métricas agregadas no nível do mosaico.
+
+A Tabela~\ref{tab:fase1_dicionario} apresenta os principais campos utilizados para representar a instância produzida pela Fase~1 e entregue ao modelo exato. O objetivo não é documentar integralmente a estrutura dos arquivos JSON, mas explicitar os campos necessários para relacionar as cenas de origem, seus atributos observacionais e temporais e os mosaicos candidatos à notação matemática adotada na metodologia.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+
+\caption{Principais campos da instância persistida pela Fase~1.}
+\label{tab:fase1_dicionario}
+
+\begin{tabularx}{\textwidth}{
+    @{}
+    >{\raggedright\arraybackslash}p{3.6cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
+    >{\raggedright\arraybackslash}X
+    @{}
+}
+
+\toprule
+\textbf{Campo} & \textbf{Tipo/domínio} & \textbf{Papel na instância} \\
+\midrule
+
+\texttt{date}
+& Data/hora
+& Data de aquisição da cena, utilizada na verificação da compatibilidade temporal. \\
+
+\texttt{geographic\_coverage}
+& Proporção $[0,1]$
+& Cobertura geométrica da cena sobre a Área de Interesse ($A_i$). \\
+
+\texttt{valid\_pixels}
+& Proporção $[0,1]$
+& Proporção de pixels espacialmente válidos ($P_i$). \\
+
+\texttt{cloud\_coverage}
+& Proporção $[0,1]$
+& Cobertura de nuvens ($N_i$). \\
+
+\texttt{quality\_factor}
+& Proporção $[0,1]$
+& Fator de qualidade derivado, $Q_i=(1-N_i)P_i$. \\
+
+\texttt{effective\_coverage}
+& Proporção $[0,1]$
+& Cobertura efetiva, $E_i=A_iP_i$. \\
+
+\texttt{group\_id}
+& Inteiro/texto
+& Identifica univocamente o mosaico candidato. \\
+
+\texttt{images}
+& Lista
+& Registra as cenas que compõem o mosaico candidato. \\
+
+\texttt{geometric\_coverage}
+& Proporção $[0,1]$
+& Representa a cobertura consolidada do mosaico sobre a Área de Interesse. \\
+
+\texttt{time\_window\_start},
+\texttt{time\_window\_end}
+& Data/hora
+& Delimitam a janela temporal associada ao mosaico candidato. \\
+
+\bottomrule
+\end{tabularx}
+
+\normalsize
+\end{table}
+
+A persistência desses campos permite que a Fase~2 opere sobre uma representação compacta da instância, sem necessidade de acessar diretamente os rasters durante a resolução do modelo. Os identificadores e atributos mantêm o vínculo entre as cenas de origem, as métricas derivadas e os mosaicos candidatos, preservando a rastreabilidade necessária para interpretar a solução produzida pelo PLIM.
+
+
+\subsubsection{Proveniência e verificações de consistência}
+\label{sec:fase1_proveniencia}
+
+A rastreabilidade da instância depende do vínculo entre quatro elementos: a cena de origem, os atributos derivados, o mosaico candidato e a alternativa considerada pelo PLIM. A Fase 1 deve preservar esse encadeamento para que uma seleção final possa ser explicada a partir dos dados que a produziram. No vocabulário do modelo PROV, os arquivos de entrada e os JSON derivados podem ser tratados como entidades relacionadas por atividades de processamento \cite{provdm2013}; nesta pesquisa, essa referência é utilizada para organizar a documentação do fluxo, sem impor a adoção integral do padrão.
+
+As verificações de consistência não pressupõem que os cálculos atuais estejam incorretos. Elas definem condições mínimas que tornam a instância auditável. Cada cena referenciada por um mosaico deve existir no catálogo tratado; os campos proporcionais devem preservar domínios consistentes; $Q_i$ e $E_i$ devem estar persistidos ou ser reproduzíveis pelas equações declaradas; cada \texttt{group\_id} deve identificar univocamente um mosaico; e as cenas que compõem cada grupo devem permanecer coerentes com suas métricas e sua janela temporal. Os parâmetros da execução também devem permanecer associados aos artefatos produzidos, e cada mosaico selecionado na Fase~2 deve corresponder a um \texttt{group\_id} da instância.
+
+Essas verificações preservam a ligação entre a observação de origem, a construção do mosaico candidato e a decisão final, permitindo interpretar a solução produzida pelo PLIM a partir da instância construída na Fase~1.
+
+
+\subsubsection{Formação dos mosaicos candidatos e transição para o PLIM}
+\label{sec:fase1_transicao}
+
+Depois que as cenas aceitas possuem atributos comparáveis, a heurística forma os mosaicos candidatos a partir da priorização por efetividade, compatibilidade temporal e ganho incremental de cobertura. Nesse estágio, a unidade de decisão deixa de ser a cena individual $i$ e passa a ser o mosaico candidato $j \in M$. O conjunto $I(j)$ preserva as cenas que compõem cada grupo, enquanto as métricas agregadas descrevem a alternativa entregue ao modelo exato.
+
+Durante a construção gulosa, a cobertura acumulada do mosaico é estimada incrementalmente e utilizada como critério operacional de parada em relação à meta $A_M^{\text{alvo}}$. Como essa estimativa não corresponde necessariamente à união geométrica exata das imagens componentes, após a formação de cada candidato sua cobertura é recalculada espacialmente. A cobertura real $A_j$, utilizada como parâmetro da Fase~2, corresponde à razão entre a área da união geométrica das imagens do mosaico e a área total da Área de Interesse.
+
+Ainda na construção da instância da Fase~1, é calculada a sobreposição espacial entre cada par de mosaicos candidatos. Para $j,k \in M$, define-se $I_{j,k}=\operatorname{area}(M_j \cap M_k)/\operatorname{area}(A)$, em que $M_j$ e $M_k$ representam as uniões geométricas das imagens componentes dos respectivos mosaicos, restritas à Área de Interesse. Os valores de $A_j$ e $I_{j,k}$ integram, portanto, a instância produzida pela Fase~1 e são fornecidos diretamente ao PLIM.
+
+A consistência temporal também é estabelecida na Fase~1: as imagens que compõem um mesmo mosaico devem permanecer dentro da janela máxima de cinco dias. Assim, a Fase~2 recebe candidatos já qualificados quanto à coerência temporal interna e não impõe uma nova condição temporal entre mosaicos distintos.
+
+Essa transição separa as responsabilidades das duas fases: a Fase~1 determina quais combinações constituem alternativas admissíveis e produz o conjunto $M$; a Fase~2 seleciona, entre essas alternativas, aquelas que atendem à função objetivo e às restrições do PLIM. Consequentemente, alterações nos atributos observacionais podem modificar a instância antes da resolução exata, sem alterar a formulação do modelo.

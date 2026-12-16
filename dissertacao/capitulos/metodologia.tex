@@ -1,0 +1,312 @@
+\mychapter{Metodologia}{cap:metodologia} 
+\lhead{Metodologia}
+
+\vspace{-1.5cm}
+
+Antes da aplicação dos modelos de otimização combinatória, é necessário traduzir as propriedades físicas e orbitais dos produtos de sensoriamento remoto em parâmetros matemáticos quantificáveis. A notação adotada distingue os índices das imagens candidatas, os atributos associados a cada observação, os mosaicos produzidos pela etapa heurística e as variáveis de decisão utilizadas pelo modelo exato. A Tabela~\ref{tab:notation} apresenta formalmente os símbolos, parâmetros e variáveis empregados a partir deste ponto.
+
+\LTchunksize=1000
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\footnotesize
+
+\begin{longtable}{@{\extracolsep{\fill}}p{2.5cm}p{11.5cm}@{}}
+    \caption{Variáveis e parâmetros do modelo de otimização}%
+    \label{tab:notation}\\
+
+    \toprule
+    \textbf{Símbolo} & \textbf{Descrição} \\
+    \midrule
+    \endfirsthead
+
+    \toprule
+    \textbf{Símbolo} & \textbf{Descrição} \\
+    \midrule
+    \endhead
+
+    \multicolumn{2}{r}{\footnotesize Continua na próxima página} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    % --- Dados de Entrada ---
+    \multicolumn{2}{l}{\footnotesize\textit{\textbf{Dados de Entrada e Geometria}}} \\
+    \midrule
+
+    $I$        & Conjunto de índices $i$ das imagens ópticas candidatas disponíveis \\
+    $A$        & Área de Interesse (UC) \\
+    $t_i$      & Data de aquisição associada ao índice $i$ \\
+    $A_i$      & Cobertura geográfica associada ao índice $i$ sobre a área $A$ \\
+    $P_i$      & Proporção de pixels válidos associada ao índice $i$ dentro da área $A$ \\
+    $N_i$      & Proporção da área $A$ coberta por nuvens ou obstruções para o índice $i$ \\
+    $\Delta T_{\max}$ & Janela temporal máxima permitida entre índices de um mosaico (5 dias) \\
+    $N_M^{\max}$ & Limiar máximo de nuvens permitido (40\%) \\[1pt]
+
+    \midrule
+
+    % --- Fase 1: Heurística gulosa ---
+    \multicolumn{2}{l}{\footnotesize\textit{\textbf{Fase 1: Heurística gulosa}}} \\
+    \midrule
+
+    $M_{novo}$ & Mosaico em construção durante a execução da heurística \\
+    $I_{comp}$ & Conjunto temporário de índices compatíveis durante a construção do mosaico \\
+    $I_{\mathrm{proc}}$ & Conjunto de índices centrais já processados pela heurística \\
+    $E_{\mathrm{cent}}^{\min}$ & Limiar mínimo de cobertura efetiva para um índice iniciar um mosaico como central (30\% no cenário de referência) \\
+    $Q_i$      & Fator de qualidade associado ao índice $i$, $(1-N_i)P_i$ \\
+    $E_i$      & Cobertura efetiva associada ao índice $i$, $A_iP_i$ \\
+    $\Delta A^{\min}$ & Incremento mínimo de cobertura para inclusão de um novo índice no mosaico (5\%) \\
+    $A_M^{\text{alvo}}$ & Cobertura alvo para considerar um mosaico completo (85\%) \\
+    $A_I^{\min}$ & Cobertura geográfica mínima exigida para um índice candidato ser considerado elegível (2\%) \\[1pt]
+
+    \midrule
+
+    % --- Saída da Fase 1 / Entrada da Fase 2 ---
+    \multicolumn{2}{l}{\footnotesize\textit{\textbf{Saída da Fase 1 / Entrada da Fase 2}}} \\
+    \midrule
+
+    $M$        & Conjunto de mosaicos candidatos, indexados por $j$ \\
+    $I(j)$     & Conjunto de índices que compõem o mosaico $j$ \\
+    $i^*$      & Índice central selecionado pela heurística \\
+    $k^*$      & Índice complementar selecionado entre os candidatos admissíveis \\
+    $A_j$      & Área de cobertura do mosaico $j$ sobre a área $A$ \\
+    $Q_j$      & Fator de qualidade médio do mosaico $j$ \\
+    $N_j$      & Máxima cobertura de nuvens entre os índices de $I(j)$, $\max_{i \in I(j)} N_i$ \\[1pt]
+
+    \midrule
+
+    % --- Fase 2: Modelo PLIM ---
+    \multicolumn{2}{l}{\footnotesize\textit{\textbf{Fase 2: Modelo PLIM}}} \\
+    \midrule
+
+    $I'$       & Conjunto de índices elegíveis para a restrição de exclusividade \\
+    $M(i)$     & Conjunto de mosaicos que contêm o índice $i$ \\
+    $E_j$      & Cobertura efetiva total do mosaico $j$ \\
+    $\gamma$   & Peso de penalização para a cobertura máxima de nuvens \\
+    $I_{j,k}$  & Indicador de sobreposição entre os mosaicos $j$ e $k$ sobre a área $A$ \\
+    $\theta$   & Limiar mínimo de sobreposição para seleção conjunta de mosaicos (80\%) \\
+    $N_{\max}$ & Número máximo de mosaicos permitidos na solução final \\
+    $y_j$      & Variável binária: 1 se o mosaico $j$ é selecionado; 0 caso contrário \\
+
+\end{longtable}
+
+\normalsize
+
+\vspace{-8mm}
+
+\section{Definição Geométrica e Espaço de Busca}
+O problema de seleção de mosaicos opera sobre uma Área de Interesse (AoI) georreferenciada, denotada por $A$, cuja geometria corresponde à representação vetorial (polígono) da Unidade de Conservação estudada.
+
+O espaço de busca é constituído por um conjunto finito e discreto de imagens de satélite candidatas, adquiridas dentro de um intervalo temporal previamente definido. Para a formulação matemática, essas imagens são identificadas pelo conjunto de índices $I$. Cada índice $i \in I$ referencia uma única imagem do catálogo, à qual estão associados a data de aquisição $t_i$, o \textit{footprint} e os demais atributos utilizados pelo método.
+
+Para a imagem identificada por $i$, define-se $A_i$ como a porção do \textit{footprint} efetivamente contida na Área de Interesse, correspondendo à região da imagem considerada no processo de seleção. A mesma convenção de subscrito é usada em $P_i$, $N_i$, $Q_i$ e $E_i$: todos esses símbolos descrevem grandezas associadas à mesma imagem de índice $i$.
+
+A presença de valores \textit{NoData} nos produtos Sentinel-2 decorre da estrutura de empacotamento dos dados em \textit{tiles} MGRS. Conforme especificado em \cite{esa2021psd}, esses vazios de informação resultam da geometria de aquisição do instrumento MSI, composto por 12 detectores cujos \textit{footprints} podem não preencher completamente a grade fixa em determinadas passagens orbitais ou em áreas de borda da faixa de varredura (\textit{swath}). A identificação sistemática desses pixels é fundamental para o cálculo da cobertura efetiva, garantindo que o modelo de otimização considere apenas regiões com resposta radiométrica válida para o monitoramento de superfície, em conformidade com os padrões de interoperabilidade vigentes \cite{ceos2021ard}. Nesse contexto, define-se o parâmetro $P_i$ como a proporção de pixels espacialmente válidos entre os pixels pertencentes à interseção entre o \textit{footprint} da imagem identificada pelo índice $i$ e a geometria da Área de Interesse $A$.
+
+
+\vspace{-5mm}
+
+\section{Formalização dos Parâmetros de Otimização}
+\label{sec:formalizacao}
+Uma vez quantificados os atributos geométricos e as obstruções atmosféricas pela etapa heurística, as propriedades físicas e orbitais dos dados são convertidas em parâmetros matemáticos para o modelo de otimização. O fator de qualidade da imagem identificada pelo índice $i$, denotado por $Q_i$, combina a proporção de pixels espacialmente válidos com a cobertura de nuvens observada, sendo definido pela Equação~\ref{eq:fator_qualidade}:
+
+\vspace{-6mm}
+\begin{equation}
+\label{eq:fator_qualidade}
+Q_i = (1 - N_i) \times P_i
+\end{equation}
+
+Nessa formulação, $N_i$ representa a proporção da área $A$ coberta por nuvens na imagem identificada por $i$, enquanto $P_i$ é a proporção de pixels espacialmente válidos contidos na geometria da Unidade de Conservação, conforme definido na Seção anterior.
+
+Para a determinação de $N_i$, a máscara de probabilidade de nuvens associada a cada cena é avaliada espacialmente sobre a Área de Interesse. Adotou-se um critério conservador, no qual qualquer indicação positiva de ocorrência de nuvem presente na máscara é contabilizada no cálculo da cobertura. Esse critério privilegia a sensibilidade à presença de nuvens, incluindo formações tênues e regiões de transição, ainda que possa aumentar a ocorrência de falsos positivos. A adequação desse procedimento foi verificada qualitativamente por inspeção visual de cenas representativas com diferentes níveis de nebulosidade, comparando-se a distribuição espacial da máscara com a composição visual das cenas. Não foi observada classificação generalizada de regiões visualmente livres de nuvens como obstruídas, razão pela qual o critério foi mantido nos experimentos.
+
+A cobertura efetiva da imagem, denotada por $E_i$, representa a fração da Área de Interesse que é simultaneamente alcançada pela cena e possui informação radiométrica válida:
+
+\vspace{-6mm}
+
+\begin{equation}
+\label{eq:fator_efetividade}
+    E_i = A_i \cdot P_i
+\end{equation}
+
+Como $P_i$ é calculado relativamente à porção da Área de Interesse abrangida pela imagem, o produto $A_iP_i$ converte essa proporção de validade em uma fração da Área de Interesse total. Dessa forma, $E_i$ representa disponibilidade espacial efetiva, enquanto $Q_i$ preserva separadamente a dimensão de qualidade observacional associada à validade dos pixels e à cobertura de nuvens. O problema de seleção é, então, tratado sob a ótica da otimização combinatória: dado o conjunto $I$ e seus parâmetros validados ($A_i$, $P_i$, $N_i$, $Q_i$, $E_i$), busca-se encontrar o subconjunto de mosaicos que maximize a cobertura útil qualificada para a análise multitemporal.
+
+\vspace{-4mm}
+
+\section{Arquitetura de Otimização Proposta}
+A metodologia proposta foi desenvolvida para otimizar a seleção de mosaicos de sensoriamento remoto óptico (validada neste estudo com a constelação Sentinel-2) de modo a viabilizar análises multitemporais das regiões de interesse. O objetivo central é garantir que, para cada período analisado, os mosaicos selecionados apresentem continuidade espacial suficiente e qualidade adequada, permitindo comparações confiáveis das mesmas áreas ao longo do tempo. Para isso, são considerados critérios de compatibilidade temporal entre as imagens que compõem cada mosaico na Fase~1 e, na Fase~2, restrições de sobreposição mínima entre mosaicos, exclusividade de imagens e limite de quantidade, além dos critérios de cobertura útil e presença de nuvens formalizados na Tabela~\ref{tab:notation}.
+
+A estratégia contribui tanto para a eficiência computacional quanto para a qualidade dos resultados ao lidar com mudanças espaciais ao longo dos períodos. Embora a resolução direta via PLIM para conjuntos extensos represente um desafio devido à explosão combinatória do problema, avanços recentes em técnicas de otimização podem tornar essa abordagem mais viável no futuro.  No método atual, a heurística gulosa filtra e agrupa imagens por efetividade, cobertura, qualidade e compatibilidade, reduzindo o espaço de busca para o modelo exato e permitindo incorporar restrições operacionais de difícil representação no PLIM puro. Dessa forma, a estratégia híbrida
+favorece soluções com cobertura geográfica e consistência temporal adequadas, viabilizando o acompanhamento multitemporal das áreas monitoradas. O método proposto é composto por duas fases:
+
+\vspace{-2mm}
+
+\begin{itemize}
+    \item \textbf{Fase 1 (Heurística Gulosa):}%
+    Gera um conjunto inicial de mosaicos candidatos ($M$), aplicando critérios de qualidade e compatibilidade para agrupar imagens (Seção~\ref{sec:fase1}).
+    \vspace{-1mm}
+    \item \textbf{Fase 2 (Otimização PLIM):}%
+    Seleciona o subconjunto ótimo de mosaicos a partir de $M$, utilizando o modelo de Programação Linear Inteira Mista (Seção~\ref{sec:fase2}).
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{res/metodologia/fluxograma-f1-f2-vertical.png}
+    \caption{Fluxograma da arquitetura híbrida de otimização.}
+    \label{fig:fluxograma_arquitetura}
+\end{figure}
+
+\section{Fase 1: Heurística Gulosa}\label{sec:fase1}
+\input{capitulos/fase1_estruturacao_dados}
+
+O Algoritmo~\ref{alg:heuristica-gulosa} formaliza a heurística principal para geração de $M$. A caracterização precedente explicita o papel de cada parâmetro no fluxo de dados e os artefatos necessários à reconstituição da execução. A heurística calcula a cobertura efetiva como o produto entre a cobertura geográfica sobre o território de interesse e a proporção de pixels válidos. Índices com cobertura efetiva igual ou superior a 30\% podem iniciar a formação de um mosaico como índices centrais; os demais permanecem disponíveis como complementares. Na formação dos grupos, novos índices são incluídos se contribuírem com pelo menos $\Delta A^{\min}$ (5\%) de cobertura adicional e atenderem à compatibilidade temporal ($\Delta T_{\max}=5$ dias). Essa janela temporal baseia-se no ciclo de revisita nominal da constelação Sentinel-2, que assegura observações sistemáticas a cada cinco dias \cite{drusch2012, esa2015handbook}. A meta de cobertura ($A_M^{\text{alvo}}$) permanece estabelecida em 85\%. O limiar de 30\% atua apenas na identificação do índice central e não substitui essa meta aplicada ao mosaico em construção. Em regiões tropicais, a persistência de nebulosidade pode limitar a disponibilidade de observações livres de obstruções e comprometer a continuidade das séries temporais \cite{vancutsem2021}. Diante dessa limitação observacional, adotou-se a meta de 85\% como um compromisso entre cobertura espacial e viabilidade de formação dos mosaicos, admitindo-se até 15\% de lacunas quando a cobertura integral não é alcançável.
+
+\begin{algorithm}[H]
+\caption{Heurística Gulosa para Formação de Mosaicos Candidatos}
+\label{alg:heuristica-gulosa}
+
+\begin{algorithmic}[1]
+\raggedright
+
+\Entrada{$I$, $A$, $\Delta T_{\max}$, $\Delta A^{\min}$, $A_M^{\text{alvo}}$, $A_I^{\min}$, $N_M^{\max}$, $E_{\mathrm{cent}}^{\min}$}
+\Saida{$M$ (conjunto de mosaicos candidatos)}
+
+\State $M \gets \emptyset$
+\State $I_{\mathrm{proc}} \gets \emptyset$
+\State $I \gets \{i \in I : N_i \leq N_M^{\max} \land A_i \geq A_I^{\min}\}$
+\State Calcular $Q_i \gets (1-N_i)P_i$ e $E_i \gets A_iP_i$, $\forall i \in I$
+
+\While{existir índice central não processado}
+
+    \State $M_{novo} \gets \emptyset$
+
+    \State $i^* \gets
+    \argmax\limits_{i\in I\setminus I_{\mathrm{proc}}:\,E_i\geq E_{\mathrm{cent}}^{\min}} E_i$
+
+    \State $M_{novo} \gets M_{novo}\cup\{i^*\}$
+
+    \State $I_{comp} \gets
+    \{k\in I\setminus\{i^*\}:
+    |t_k-t_{i^*}|\leq\Delta T_{\max}\}$
+
+    \While{$I_{comp}\neq\emptyset$
+    e $\operatorname{cobertura}(M_{novo})<A_M^{\text{alvo}}$}
+
+        \State $I_{comp} \gets
+        \{k\in I_{comp}:
+        k\text{ satisfaz os critérios de sobreposição}\}$
+
+        \If{$I_{comp}=\emptyset$}
+            \State \textbf{interromper}
+        \EndIf
+
+        \State $k^* \gets
+        \argmax\limits_{k\in I_{comp}} E_k$
+
+        \If{$\operatorname{ganho}(k^*,M_{novo})<\Delta A^{\min}$}
+            \State \textbf{interromper}
+        \EndIf
+
+        \State $M_{novo}\gets M_{novo}\cup\{k^*\}$
+
+        \State $I_{comp}\gets
+        \{k\in I_{comp}\setminus\{k^*\}:
+        |t_k-t_i|\leq\Delta T_{\max},
+        \ \forall i\in M_{novo}\}$
+
+    \EndWhile
+
+    \If{$|M_{novo}|\geq 2$ \textbf{ ou } $\operatorname{cobertura}(M_{novo})\geq A_M^{\text{alvo}}$}
+        \State $M\gets M\cup\{M_{novo}\}$
+    \EndIf
+
+    \State $I_{\mathrm{proc}}\gets I_{\mathrm{proc}}\cup\{i^*\}$
+
+\EndWhile
+
+\State \Return $M$
+
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{-5mm}
+O processo de seleção combina cobertura efetiva e qualidade dos índices que atendem às restrições de janela temporal e contribuição espacial. O critério de 30\% atua somente na identificação dos índices que podem iniciar a formação de um grupo, enquanto a meta $A_M^{\text{alvo}}=85\%$ representa a cobertura desejada durante a construção do mosaico. Para a inclusão de novas imagens, exige-se uma contribuição incremental mínima $\Delta A^{\min}=5\%$. Separadamente, imagens com cobertura geográfica inferior a 2\% da Área de Interesse são descartadas na etapa de elegibilidade, evitando a consideração de observações com participação espacial residual.
+
+
+A análise de sensibilidade é executada antes da heurística. Em cada cenário, altera-se somente um atributo observacional por vez, mantendo-se a janela temporal e os demais parâmetros da Fase~1, em uma estratégia de amostragem compatível com análises de sensibilidade baseadas em Monte Carlo \citep{helton2006sampling,pianosi2016sensitivity}. O Algoritmo~\ref{alg:monte-carlo-fase1} resume esse procedimento. As amplitudes são expressas em proporção, equivalendo a $1$, $2{,}5$, $5$ e $10$ pontos percentuais.
+
+\begin{algorithm}[H]
+\caption{Sensibilidade da Fase 1 por Simulação de Monte Carlo}
+\label{alg:monte-carlo-fase1}
+\begin{algorithmic}[1]
+\Entrada{$I$ e parâmetros da Fase~1}
+\Saida{Conjuntos de mosaicos candidatos por cenário}
+\For{$X \in \{N,P\}$}
+    \For{$\delta \in \{0{,}01;\,0{,}025;\,0{,}05;\,0{,}10\}$}
+        \For{$s=1,\ldots,30$}
+            \State Restaurar os atributos de $I$ ao cenário de referência
+            \For{$i \in I$}
+                \State $\varepsilon_i^{(s)} \sim U(-\delta,+\delta)$
+                \If{$X=N$}
+                    \State $N_i \gets \min\{1,\max\{0,N_i+\varepsilon_i^{(s)}\}\}$
+                \Else
+                    \State $P_i \gets \min\{1,\max\{0,P_i+\varepsilon_i^{(s)}\}\}$
+                \EndIf
+                \State $Q_i \gets (1-N_i)P_i$ e $E_i \gets A_iP_i$
+            \EndFor
+            \State Executar o Algoritmo~\ref{alg:heuristica-gulosa} e registrar $M$
+        \EndFor
+    \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+A cobertura geográfica $A_i$ não é perturbada nas simulações. A janela temporal permanece fixa em $\Delta T_{\max}=5$ dias e a meta do mosaico permanece em $A_M^{\text{alvo}}=85\%$. Separadamente, o critério de 30\% utilizado para identificar índices centrais é avaliado de forma controlada em 20\%, 30\% e 40\%, sem alterar os demais parâmetros da heurística. Em todos os casos, o modelo PLIM permanece inalterado e recebe apenas o conjunto de mosaicos candidatos produzido pela respectiva execução da Fase~1.
+
+\newpage
+\section{Fase 2: Modelo de Programação Linear Inteira Mista}\label{sec:fase2}
+A Fase~2 recebe como entrada o conjunto $M$ de mosaicos candidatos produzido pela heurística. Nesse estágio, a unidade de decisão deixa de ser o índice individual de uma imagem e passa a ser o mosaico candidato $j \in M$, descrito por seus atributos agregados e pela composição $I(j)$. O modelo PLIM seleciona, entre essas alternativas, o subconjunto que maximiza a cobertura efetiva sob penalização por nuvens, respeitando as restrições de quantidade, exclusividade de imagens e sobreposição mínima. A solução obtida é ótima para a instância definida pelo conjunto $M$ produzido na Fase~1.
+
+A coerência temporal interna de cada mosaico já é estabelecida na Fase~1, que restringe suas imagens componentes à janela máxima de cinco dias. A Fase~2 não impõe uma nova janela temporal entre mosaicos distintos; ela recebe candidatos previamente qualificados e aplica, entre outras condições, a restrição de exclusividade, impedindo que uma mesma imagem pertença a mais de um mosaico selecionado.
+
+O modelo utilizado para essa seleção é apresentado a seguir:
+\vspace{-1mm}
+\begin{alignat}{3}
+    \max \quad & \sum_{j \in M} E_j \cdot y_j - \gamma \sum_{j \in M} N_j \cdot y_j & \tag{1} \\
+    \text{s.a.} \quad & \sum_{j \in M} y_j \leq N_{\max} & \tag{2} \\
+    & \sum_{j \in M(i)} y_j \leq 1 & \quad \forall i \in I' \tag{3}\\
+    & y_j + y_k \leq 1 & \quad \forall j, k \in M, j < k \mid I_{j,k} < \theta \tag{4}\\
+    & y_j \in \{0,1\} & \quad \forall j \in M \tag{5}
+\end{alignat}
+
+\vspace{-2mm}
+% A função objetivo (1) busca maximizar a soma da cobertura útil e qualificada dos mosaicos selecionados, penalizando a presença de nuvens. O termo $\gamma$ foi ajustado empiricamente para priorizar mosaicos com menor cobertura de nuvens. O modelo impõe restrições para limitar o número máximo de mosaicos ($N_{\max}$), garantir que cada imagem seja utilizada em no máximo um mosaico e impedir a seleção conjunta de mosaicos com sobreposição inferior a $\theta$. Assim, o número de mosaicos é controlado diretamente pela restrição~(2), enquanto a função objetivo prioriza a maximização da cobertura útil e a minimização da presença de nuvens.
+Embora formulado e resolvido no arcabouço de Programação Linear Inteira Mista, o modelo apresentado utiliza, nesta configuração, apenas variáveis de decisão binárias $y_j$. Assim, a formulação experimental corresponde a um caso particular de programação linear inteira binária.
+
+A função objetivo (1) busca maximizar a soma da cobertura útil e qualificada dos mosaicos selecionados, incorporando uma penalização adicional associada à máxima cobertura de nuvens dos mosaicos. Nos experimentos, adotou-se $\gamma=0{,}50$ como peso dessa penalização. O modelo impõe restrições para limitar o número máximo de mosaicos ($N_{\max}$), garantir que cada imagem seja utilizada em no máximo um mosaico e impedir a seleção de mosaicos que tenham sobreposição menor que $\theta$, para assegurar que os mosaicos selecionados mantenham continuidade espacial suficiente para análise multitemporal. Assim, o número de mosaicos é controlado diretamente pela restrição~(2), enquanto a função objetivo prioriza a maximização da cobertura útil e a minimização da presença de nuvens.
+
+\textbf{Termo 1 --- Benefício da cobertura útil:} $\sum_{j \in M} E_j \cdot y_j$
+\begin{itemize}[noitemsep, topsep=0pt]
+    \item Representa o valor total da cobertura útil e qualificada obtida pelos mosaicos selecionados.
+    \item Quanto maior a cobertura ($E_j$), maior o benefício.
+\end{itemize}
+
+\textbf{Termo 2 --- Penalização adicional por nuvens:} $\gamma \sum_{j \in M} N_j \cdot y_j$
+
+\begin{itemize}[noitemsep, topsep=0pt]
+    \item Representa uma penalização adicional proporcional à máxima cobertura de nuvens ($N_j$) do mosaico.
+    \item Nos experimentos principais desta dissertação, adotou-se $\gamma=0{,}50$, mantendo ativa a penalização adicional proporcional à máxima cobertura de nuvens do mosaico.
+\end{itemize}
+
+O modelo PLIM incorpora quatro restrições que garantem a qualidade e viabilidade das soluções. A restrição (2) estabelece um limite superior para o número de mosaicos selecionados, esta limitação é para evitar a fragmentação excessiva do monitoramento em múltiplos mosaicos, o que dificultaria análises temporais consistentes.
+
+Nos experimentos realizados, adotou-se $N_{\max}=6$. Esse parâmetro estabelece um limite superior para a cardinalidade da solução e não determina previamente quais mosaicos serão selecionados.
+
+As restrições (3) implementam o princípio de exclusividade das imagens, onde $I'$ representa o conjunto de índices das imagens presentes em pelo menos um mosaico candidato gerado na Fase 1. Esta condição assegura que a imagem identificada por cada índice pertença a no máximo um mosaico selecionado, o que elimina redundâncias desnecessárias na solução final e contribui para a consistência radiométrica entre produtos temporais adjacentes.
+
+As restrições (4) impedem que dois mosaicos com sobreposição inferior a $\theta$ (80\%) sejam selecionados juntos. Essa restrição serve para garantir que os mosaicos escolhidos representem áreas suficientemente similares, garantindo a comparação entre diferentes momentos para a área monitorada. Ao exigir uma sobreposição mínima, assegura-se que a sequência de mosaicos selecionada mantenha continuidade espacial adequada, o que é essencial para comparações temporais confiáveis e para a visualização consistente da mesma área em diferentes períodos. Dessa forma, a restrição está diretamente alinhada ao objetivo central do trabalho, que é possibilitar o acompanhamento da evolução de áreas de interesse por meio da seleção dos melhores mosaicos em diferentes momentos.
+
+O modelo se completa com as restrições (5), que definem o caráter binário das variáveis de decisão. Cada mosaico deve ser integralmente incluído ou excluído da solução final, mantendo a consistência dos mosaicos resultantes.
+
+Nos experimentos de sensibilidade, essa formulação permanece inalterada. Cada execução da Fase~1 produz uma instância potencialmente distinta, representada pelo respectivo conjunto $M$, sobre a qual o mesmo modelo PLIM é resolvido. Dessa forma, alterações observadas na função objetivo ou na composição dos mosaicos selecionados podem ser relacionadas às modificações propagadas pela construção da instância, e não a mudanças na formulação da Fase~2.

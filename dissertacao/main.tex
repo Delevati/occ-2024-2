@@ -1,0 +1,100 @@
+\documentclass[tcc]{ic}
+
+\hypersetup{
+    colorlinks = {true},
+    linktocpage = {false},
+    plainpages = {false},
+    linkcolor = {Blue},
+    citecolor = {Blue},
+    urlcolor = {Red},
+    unicode = {true},
+    pdftitle = {Otimização da Seleção Multitemporal Consistente de Mosaicos de Sensoriamento Remoto sob Incertezas de Observação}, 
+    pdfauthor = {Luryan Delevati Dorneles},
+    pdfsubject = {Dissertação de Mestrado},
+    pdfkeywords = {Otimização Combinatória. Programação Linear Inteira Mista. Heurística Gulosa. Sensoriamento Remoto. Visão Computacional}
+}
+
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{csquotes}
+\usepackage{float}
+\usepackage{booktabs,array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{smartdiagram}
+\usepackage{adjustbox}
+\usepackage{longtable}
+\usepackage{mwe}
+\usepackage{subcaption}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+% --- DEFINIÇÕES PARA O ALGORITMO ---
+\algnewcommand\Entrada{\item[\textbf{Entrada:}]}
+\algnewcommand\Saida{\item[\textbf{Saída:}]}
+% -----------------------------------
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\makeatletter
+\renewcommand{\ALG@name}{Algoritmo}
+\renewcommand{\listalgorithmname}{List of \ALG@name s}
+\makeatother
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+%remover do compile página aprovacao/agradecimento
+\renewcommand{\aprovacao}{}
+
+\begin{document}
+
+    % Inclui o preâmbulo do documento (Informações da capa e contracapa)
+    \include{pre-textuais/preambulo}
+
+    \selectlanguage{portuguese}
+    
+    % Capa, contracapa e avaliadores
+    \capa
+    
+    % Agradecimentos
+    % \include{pre-textuais/agradecimentos}
+    
+    % Resumo e Abstract
+    \include{pre-textuais/resumo}
+    \include{pre-textuais/abstract}
+
+    % --- LISTAS ---
+    \listoffigures
+    \thispagestyle{empty}
+    \newpage
+    
+    \maketablespage 
+    
+    \include{pre-textuais/siglas}
+    
+    % Sumário
+    \tableofcontents
+    \thispagestyle{empty}
+    
+    % Início dos capítulos
+    \inicio
+    
+    \include{capitulos/introducao}
+    \include{capitulos/fundamentacao}
+    \include{capitulos/metodologia}
+    \include{capitulos/resultados_experimentais}
+    \include{capitulos/conclusao}
+    % \include{capitulos/cronograma}
+    
+    % Pós Textuais
+    \nocite{*}
+    \include{pos-textuais/referencias}
+
+\end{document}

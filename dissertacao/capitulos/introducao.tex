@@ -1,0 +1,94 @@
+\mychapter{Introdução}{cap:introducao}
+\lhead{INTRODUÇÃO}
+
+O monitoramento de Unidades de Conservação (UCs) integra as estratégias de preservação da biodiversidade e de subsídio a políticas ambientais. Atualmente, a constelação Sentinel-2, do programa Copernicus\footnote{Programa de Observação da Terra da União Europeia, responsável por disponibilizar informações ambientais obtidas por satélites e outros sistemas de monitoramento.}, fornece um fluxo contínuo de dados multiespectrais com alta resolução temporal e espacial \cite{drusch2012}. Tais características são fundamentais para acompanhar fenômenos dinâmicos, como a evolução de cicatrizes de incêndios \cite{roteta2019} e a identificação de cortes rasos e de áreas degradadas em sistemas de alerta de desmatamento \cite{vancutsem2021}. Contudo, a aplicação desses dados é condicionada por fatores atmosféricos: a presença de nuvens, sombras e pixels nulos gera lacunas informacionais que dificultam a observação contínua da cobertura do solo. Esse cenário demanda o desenvolvimento de métodos automatizados para a composição de mosaicos voltados a análises multitemporais \cite{rodriguez-puerta:2024}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.65\textwidth]{res/introducao/mapa-mgrs-tiles-pixelnodata-pepice-1-2.png}
+\caption{Exemplo da relação entre a grade espacial MGRS e a
+cobertura efetiva de cenas Sentinel-2 sobre uma área de interesse (AoI).}
+\label{fig:mgrs_tiles}
+\end{figure}
+
+A Figura \ref{fig:mgrs_tiles} apresenta duas aquisições Sentinel-2 em \textit{tiles}\footnote{Unidades de uma grade espacial utilizada para organizar imagens de satélite. No Sentinel-2, seguem o sistema MGRS, que divide a superfície em regiões de referência de aproximadamente 100 km por 100 km.} adjacentes, ilustradas por (1) e (2), nas quais a AoI se encontra parcialmente distribuída entre diferentes cenas. Observa-se que, embora as \textit{tiles} definam uma estrutura espacial fixa de aquisição \cite{esa2015handbook, esa2021psd}, a cobertura útil pode variar em função da geometria do sensor e das condições atmosféricas, resultando em pixels sem informação (\textit{NoData}), cobertura por nuvens e pequenas frações de área distribuídas entre \textit{tiles} vizinhas.
+
+Nesse contexto, a geração de um mosaico --- definido como a composição espacial de múltiplas cenas (\textit{tiles}) para recobrir uma área de interesse --- depende da integridade das imagens de origem \cite{griffiths2013pixel}. A adequação da solução resultante requer a aplicação de critérios de qualidade para mensurar a proporção de cobertura útil de cada índice candidato, além da observância de restrições de consistência espaço-temporal. Para a execução de algoritmos de detecção de mudanças, as imagens componentes devem ser adquiridas em janelas temporais restritas, visando uma representação condizente com o estado fenológico da vegetação e permitindo a sobreposição geométrica entre períodos distintos \cite{vancutsem2021}.
+
+A seleção, entretanto, não depende apenas da disponibilidade física das cenas. Para que observações adquiridas em diferentes datas sejam comparáveis e utilizáveis no processo decisório, é necessário representá-las por atributos coerentes com o uso pretendido. Essa perspectiva é compatível com a noção de qualidade de dados orientada ao uso discutida por \citet{wang1996dataquality}: no contexto desta pesquisa, cobertura geográfica, proporção de pixels válidos, obstrução atmosférica e compatibilidade espaço-temporal são dimensões que condicionam a utilidade de cada observação para a formação de mosaicos multitemporais.
+
+Esses atributos não chegam ao modelo exato como propriedades prontas dos \textit{rasters}%
+\footnote{Imagens geoespaciais organizadas em
+matrizes de pixels, nas quais cada célula contém
+um valor associado a uma posição geográfica.
+Neste trabalho, correspondem aos dados orbitais
+utilizados para avaliar a cobertura e a qualidade
+das observações.}. Eles são medidos, derivados e organizados antes da otimização, de modo que a Fase~1 transforma o catálogo de observações em uma instância computável composta por cenas qualificadas e mosaicos candidatos. Como lente descritiva, essa sequência guarda correspondência com operações de seleção, pré-processamento, transformação e redução do espaço de busca discutidas no processo de KDD \cite{fayyad1996kdd}, sem alterar o núcleo metodológico da dissertação, que permanece centrado na combinação entre heurística gulosa e otimização combinatória.
+
+Para formalizar matematicamente a seleção de imagens, a literatura recorre ao problema do
+\emph{minimum axis-parallel rectangle cover of a rectilinear polygon without holes}, classificado como
+NP-difícil \citep{KumarRamesh1995, masek1978}. Esta complexidade implica que apenas são
+conhecidos algoritmos exponenciais para a solução exata de tais problemas. Nesta dissertação,
+o problema é tratado por uma arquitetura híbrida em duas fases: a Fase~1 reduz e estrutura o
+espaço de busca ao construir o conjunto de mosaicos candidatos, enquanto a Fase~2 emprega
+um modelo exato para selecionar a solução ótima condicionada às alternativas produzidas pela etapa heurística.
+Essa separação combina redução do espaço de busca, critérios de qualidade observacional e
+consistência multitemporal sem atribuir ao modelo exato combinações que não foram efetivamente
+produzidas pela etapa heurística.
+
+
+\section{Motivação}
+
+No fluxo operacional de geoprocessamento, a triagem de dados satelitais frequentemente é realizada por meio de processos manuais ou filtragens em lote. Esse procedimento constitui um gargalo técnico devido à subjetividade e ao tempo demandado para selecionar cenas que equilibrem cobertura espacial e ausência de ruídos atmosféricos. Em contextos de grandes volumes de dados (\textit{Big Data}), estratégias de pré-seleção tornam-se relevantes para reduzir a redundância de processamento e assegurar a qualidade do produto final \cite{kempeneers:2017}.
+
+A motivação deste estudo está na formalização desse processo de seleção por meio de uma abordagem híbrida que integra métodos heurísticos e modelos exatos. A arquitetura adotada estrutura critérios de cobertura, qualidade e compatibilidade em regras reproduzíveis, de modo que a comparação entre diferentes períodos se apoie em observações geometricamente consistentes e em alternativas de mosaico cuja formação possa ser rastreada.
+
+Além da redução do espaço de busca, a arquitetura requer rastreabilidade entre os dados de origem e a decisão final. Como o PLIM opera sobre uma representação derivada, e não diretamente sobre os rasters, a interpretação de uma solução depende da preservação do vínculo entre cenas, atributos calculados, mosaicos candidatos e variáveis de decisão. Nesta dissertação, essa rastreabilidade é tratada em termos de proveniência dos dados \cite{provdm2013}, permitindo relacionar cada alternativa selecionada às observações e às transformações que justificaram sua inclusão na instância de otimização.
+
+\section{Trabalhos Relacionados}
+
+A literatura técnica aborda a composição de mosaicos sob diferentes perspectivas. No domínio radiométrico, as pesquisas focam na detecção de ruídos em nível de pixel, empregando métodos espectrais e modelos de aprendizado profundo para a geração de máscaras de nuvens \citep{Guo2020, Jeppesen2019}.
+
+Entretanto, a qualidade individual do pixel não resolve a problemática da composição de mosaicos espacialmente consistentes. Trabalhos recentes formulam a seleção de mosaicos como um problema de otimização combinatória (SIMCOP) para obter coberturas espaciais únicas \citep{combarro-simon-simcop:2023, combarro-simon-constraint-2023}. Outras vertentes utilizam métricas de pontuação radiométrica em nível de pixel para a geração de compósitos sazonais, porém sem a aplicação de modelos de seleção exata entre imagens concorrentes \citep{shepherd2020automated}.
+
+Modelos de Programação Linear Inteira também são empregados em problemas de cobertura geométrica e priorização espacial \citep{beyer:2016, schuster:2020}. Na delimitação adotada nesta dissertação, interessa particularmente a dependência do processo de decisão em relação aos parâmetros que descrevem as alternativas candidatas. Quando cobertura, qualidade e obstrução são calculadas antes da otimização, a construção da instância passa a influenciar diretamente o conjunto de decisões que o modelo exato pode avaliar.
+
+Em conjunto, esses trabalhos evidenciam duas dimensões complementares do problema: a obtenção de observações com qualidade adequada e a seleção combinatória de alternativas espaciais. A dissertação se posiciona na interface entre essas dimensões, conforme detalhado na abordagem apresentada a seguir.
+
+\section{Abordagem da Pesquisa}
+
+Esta dissertação adota uma estratégia híbrida em duas etapas. Na Fase~1, uma heurística gulosa avalia as cenas disponíveis, calcula os atributos utilizados no processo de seleção e constrói o conjunto de mosaicos candidatos a partir de combinações que satisfazem critérios de cobertura, qualidade e compatibilidade temporal. Essa etapa atua simultaneamente como mecanismo de redução do espaço de busca e como processo de construção e qualificação da instância de otimização. Na Fase 2, um modelo de  Programação Linear Inteira Mista (PLIM)
+seleciona, entre os mosaicos candidatos, a solução ótima para a formulação definida, respeitando as restrições de sobreposição espacial, exclusividade de imagens e cardinalidade. A coerência temporal da solução final é herdada da Fase 1, uma vez que o PLIM opera exclusivamente sobre
+mosaicos previamente qualificados quanto à compatibilidade temporal de suas imagens
+componentes. A garantia de otimalidade é, portanto, condicionada ao conjunto de candidatos produzido pela Fase~1.
+
+A restrição de exclusividade impede ainda que uma mesma observação seja reutilizada em mais de um mosaico selecionado, preservando a separação entre as alternativas temporais construídas
+pela heurística. O PLIM, entretanto, não impõe uma nova janela temporal diretamente entre mosaicos distintos.
+
+Sob essa perspectiva, a seleção de mosaicos multitemporais depende de atributos observacionais cuja estimação e disponibilidade estão sujeitas às características das cenas que compõem o catálogo e aos procedimentos de processamento adotados. A análise de sensibilidade é realizada sobre os atributos do catálogo que alimenta a Fase~1, com simulações de Monte Carlo \citep{metropolis1949montecarlo,rubinstein2017simulation} aplicadas separadamente à cobertura de nuvens e à proporção de pixels válidos. Em cada cenário, a perturbação é introduzida antes da formação dos mosaicos, preservando-se os demais atributos, e a Fase~1 é reexecutada. Também é avaliado, de forma determinística, o critério de cobertura efetiva utilizado para identificar um índice central, mantendo-se fixa a janela temporal e a meta de cobertura do mosaico. Em seguida, o mesmo modelo PLIM é aplicado à instância resultante, permitindo acompanhar a propagação das alterações até a seleção final. Trata-se de uma análise de sensibilidade da arquitetura, e não de uma reformulação do PLIM.
+
+A abordagem organiza o monitoramento multitemporal de Unidades de Conservação como um processo de seleção estruturada de mosaicos. As contribuições centrais da dissertação são: (i) a explicitação da Fase~1 como etapa de construção e qualificação da instância, transformando observações e atributos derivados em mosaicos candidatos rastreáveis; (ii) a arquitetura híbrida heurística--PLIM, na qual a heurística produz o conjunto de mosaicos candidatos e o modelo exato seleciona a solução ótima condicionada a esse conjunto; e (iii) a análise de sensibilidade da arquitetura às variações na cobertura de nuvens, na proporção de pixels válidos e no critério de centralidade da heurística. A avaliação considera Unidades de Conservação brasileiras com diferentes características geográficas e condições de observação.
+
+Em contraste com abordagens voltadas predominantemente à composição radiométrica em nível de pixel, este trabalho trata a seleção multitemporal de mosaicos por meio de uma arquitetura híbrida de otimização combinatória, na qual a heurística constrói e qualifica o espaço de candidatos e o modelo exato realiza a seleção ótima condicionada a esse conjunto. A contribuição está na articulação entre essas duas etapas e na análise da propagação de perturbações observacionais desde a construção da instância até a solução final.
+
+\section{Objetivos}
+
+\subsection{Objetivo Geral}
+
+Alcançar a composição de mosaicos com a maior cobertura útil possível a partir da seleção otimizada entre os mosaicos candidatos produzidos pela Fase~1, maximizando a qualidade das observações e minimizando obstruções atmosféricas. O intuito é assegurar a continuidade espacial e a consistência geométrica fundamentais para a detecção de mudanças em análises multitemporais das áreas de interesse.
+
+\subsection{Objetivos Específicos}
+
+\begin{itemize}
+
+\item Desenvolver uma heurística gulosa construtiva para qualificar as imagens candidatas, calcular as métricas que parametrizam o problema de seleção e gerar o conjunto de mosaicos viáveis que constitui a instância entregue ao modelo exato;
+
+\item Formular e resolver, por meio de um modelo de Programação Linear Inteira Mista (PLIM), o problema de seleção ótima de mosaicos condicionado ao conjunto gerado na etapa heurística, maximizando a cobertura útil da Área de Interesse sob penalização por obstruções atmosféricas;
+
+\item Avaliar a estabilidade da arquitetura por simulações de Monte Carlo aplicadas à cobertura de nuvens e à proporção de pixels válidos, reexecutando a construção dos mosaicos candidatos e a seleção pelo PLIM em cada cenário Monte Carlo, além de avaliar de forma controlada, na Fase 1, o critério de centralidade da heurística.
+
+\end{itemize}
+
+\section{Organização do Texto}
+
+O restante deste estudo está organizado da seguinte forma: o Capítulo~2 apresenta a fundamentação teórica, abrangendo qualidade e estruturação de dados geoespaciais, proveniência, detecção de obstruções atmosféricas e modelos de otimização aplicados à seleção de imagens. O Capítulo~3 formaliza o problema e descreve a metodologia, incluindo a construção da instância pela Fase~1 e a seleção exata realizada pelo PLIM na Fase~2. O Capítulo~4 apresenta os resultados obtidos nas Unidades de Conservação estudadas e os experimentos de sensibilidade. O Capítulo~5 apresenta as considerações finais, as limitações do estudo e as possibilidades de continuidade da pesquisa.

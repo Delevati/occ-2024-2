@@ -1,0 +1,648 @@
+\mychapter{Resultados}{cap:resultados_experimentais}
+
+\lhead{Resultados}
+
+Os resultados são organizados segundo as duas fases da arquitetura. Em cada região, todos os cenários partem do mesmo catálogo de referência. Na Fase~1, as alterações são introduzidas na cobertura de nuvens, na proporção de pixels válidos ou no critério de centralidade, conforme o cenário experimental. A janela temporal permanece fixa em cinco dias, a meta de cobertura do mosaico permanece em 85\% e os demais parâmetros são mantidos constantes dentro de cada análise.
+
+A Fase~1 determina o conjunto de mosaicos candidatos disponível para a etapa de otimização. Na Fase~2, o modelo PLIM é aplicado aos conjuntos produzidos pela Fase~1 sem alteração de sua função objetivo ou de suas restrições. Dessa forma, os resultados das duas fases são analisados de maneira complementar: a primeira mostra como as perturbações afetam a geração dos candidatos, enquanto a segunda permite verificar como essas alterações se refletem na solução selecionada pelo modelo exato.
+
+\section{Cenários Experimentais}
+
+A Tabela~\ref{tab:cenarios_sensibilidade} resume os cenários utilizados. As simulações de Monte Carlo são aplicadas separadamente à cobertura de nuvens e à proporção de pixels válidos. A análise do critério de centralidade é determinística e mantém os demais parâmetros da heurística inalterados.
+
+\begin{table}[H]
+
+    \centering
+
+    \caption{Cenários utilizados na avaliação da Fase~1.}
+
+    \label{tab:cenarios_sensibilidade}
+
+    \footnotesize
+
+    \begin{tabular}{llll}
+
+        \toprule
+
+        \textbf{Grupo} &
+        \textbf{Atributo ou critério} &
+        \textbf{Variação} &
+        \textbf{Execuções} \\
+
+        \midrule
+
+        REF & Cenário de referência & Sem perturbação & 1 \\
+
+        MC-N & Cobertura de nuvens &
+        $\pm1$, $\pm2{,}5$, $\pm5$, $\pm10$ p.p. &
+        30 por amplitude \\
+
+        MC-P & Proporção de pixels válidos &
+        $\pm1$, $\pm2{,}5$, $\pm5$, $\pm10$ p.p. &
+        30 por amplitude \\
+
+        C & Critério de centralidade &
+        20\%, 30\%, 40\% &
+        1 por limiar \\
+
+        \bottomrule
+
+    \end{tabular}
+
+    \normalsize
+
+\end{table}
+
+\section{Resultados da Fase 1}
+
+O resultado principal da Fase~1 é o conjunto de mosaicos candidatos entregue ao modelo exato. Por essa razão, as tabelas desta etapa apresentam a quantidade de mosaicos candidatos $|M|$ produzida pela heurística em cada região e cenário.
+
+Nas simulações de Monte Carlo, cada amplitude é executada 30 vezes. Para facilitar a leitura das tabelas, cada célula apresenta a quantidade de candidatos mais frequente, a frequência com que essa quantidade ocorreu, o desvio-padrão das 30 contagens e o intervalo observado.
+
+Por exemplo, o resultado
+$35\,[60{,}0\%];\;0{,}50\;(35\text{--}36)$
+indica que, em 60\% das 30 execuções, a heurística produziu 35 mosaicos candidatos. Nas demais execuções, foram observados 36 candidatos, resultando em desvio-padrão de 0,50 e intervalo entre 35 e 36 mosaicos.
+
+Essa representação permite observar não apenas se a quantidade de mosaicos candidatos permanece próxima ao cenário de referência, mas também como a variabilidade da heurística se modifica diante das perturbações.
+
+\subsection{Sensibilidade à cobertura de nuvens}
+
+A Tabela~\ref{tab:fase1_mc_nuvem} apresenta o número de mosaicos candidatos nos cenários de Monte Carlo aplicados à cobertura de nuvens. A coluna REF corresponde à execução de referência, sem perturbação desse atributo.
+
+\begin{table}[H]
+
+\centering
+
+\caption{Número de mosaicos candidatos $|M|$ nos cenários de Monte Carlo aplicados à cobertura de nuvens. Em cada célula são apresentados: moda [frequência da moda]; desvio-padrão; e intervalo observado (mínimo--máximo), considerando 30 repetições por cenário.}
+
+\label{tab:fase1_mc_nuvem}
+
+\resizebox{\textwidth}{!}{%
+
+\begin{tabular}{lccccc}
+
+\hline
+
+Região & REF & $\pm1$ p.p. & $\pm2{,}5$ p.p. & $\pm5$ p.p. & $\pm10$ p.p. \\
+
+\hline
+
+MG-SP-RJ & 34 &
+$35\,[76{,}7\%]\;;\;0{,}43\;(34\text{--}35)$ &
+$35\,[60{,}0\%]\;;\;0{,}64\;(34\text{--}36)$ &
+$35\,[53{,}3\%]\;;\;0{,}76\;(33\text{--}36)$ &
+$34\,[40{,}0\%]\;;\;1{,}07\;(32\text{--}36)$ \\
+
+RS & 35 &
+$35\,[60{,}0\%]\;;\;0{,}50\;(35\text{--}36)$ &
+$35\,[63{,}3\%]\;;\;0{,}49\;(35\text{--}36)$ &
+$35\,[63{,}3\%]\;;\;0{,}59\;(34\text{--}36)$ &
+$35\,[53{,}3\%]\;;\;0{,}66\;(34\text{--}36)$ \\
+
+MT & 29 &
+$28\,[50{,}0\%]\;;\;0{,}63\;(28\text{--}30)$ &
+$29\,[46{,}7\%]\;;\;0{,}81\;(28\text{--}31)$ &
+$29\,[43{,}3\%]\;;\;0{,}86\;(28\text{--}31)$ &
+$29/31\,[33{,}3\%\ \text{cada}]\;;\;1{,}39\;(27\text{--}33)$ \\
+
+AL & 18 &
+$19\,[43{,}3\%]\;;\;0{,}82\;(16\text{--}19)$ &
+$19\,[36{,}7\%]\;;\;1{,}11\;(17\text{--}20)$ &
+$18\,[36{,}7\%]\;;\;1{,}38\;(16\text{--}21)$ &
+$19\,[33{,}3\%]\;;\;1{,}65\;(15\text{--}23)$ \\
+
+BA & 11 &
+$11\,[56{,}7\%]\;;\;0{,}74\;(9\text{--}12)$ &
+$11\,[43{,}3\%]\;;\;0{,}96\;(10\text{--}14)$ &
+$12\,[43{,}3\%]\;;\;1{,}14\;(10\text{--}14)$ &
+$13/14\,[33{,}3\%\ \text{cada}]\;;\;1{,}56\;(10\text{--}17)$ \\
+
+PI-PE-CE & 43 &
+$42\,[63{,}3\%]\;;\;0{,}63\;(42\text{--}44)$ &
+$44\,[30{,}0\%]\;;\;1{,}46\;(40\text{--}47)$ &
+$45\,[30{,}0\%]\;;\;2{,}10\;(38\text{--}47)$ &
+$43\,[26{,}7\%]\;;\;1{,}88\;(39\text{--}47)$ \\
+
+\hline
+
+\end{tabular}%
+
+}
+
+\end{table}
+
+Os resultados da Tabela~\ref{tab:fase1_mc_nuvem} mostram que o efeito da perturbação não é uniforme entre as regiões. Em MG-SP-RJ, a quantidade modal permanece próxima ao valor de referência, embora a frequência dessa moda diminua e o desvio-padrão aumente nas maiores amplitudes.
+
+Em AL, o intervalo observado se amplia progressivamente, passando de 16--19 candidatos em $\pm1$ p.p. para 15--23 em $\pm10$ p.p. PI-PE-CE também apresenta aumento da variabilidade, sobretudo nas amplitudes mais elevadas.
+
+Esses resultados indicam que a perturbação da cobertura de nuvens pode modificar o espaço de candidatos produzido pela heurística, embora a intensidade desse efeito dependa da região analisada.
+
+MG-SP-RJ e PI-PE-CE abrangem áreas extensas nas quais a formação de um mosaico pode depender da combinação de múltiplas imagens. Nessas condições, pequenas alterações nos atributos das imagens podem modificar quais combinações atendem à meta de cobertura, contribuindo para a variabilidade observada no conjunto de candidatos.
+
+\subsection{Sensibilidade à proporção de pixels válidos}
+
+A Tabela~\ref{tab:fase1_mc_pixels} apresenta a mesma análise para as perturbações aplicadas à proporção de pixels válidos.
+
+\begin{table}[H]
+
+\centering
+
+\caption{Número de mosaicos candidatos $|M|$ nos cenários de Monte Carlo aplicados à proporção de pixels válidos. Em cada célula são apresentados: moda [frequência da moda]; desvio-padrão; e intervalo observado (mínimo--máximo), considerando 30 repetições por cenário.}
+
+\label{tab:fase1_mc_pixels}
+
+\resizebox{\textwidth}{!}{%
+
+\begin{tabular}{lccccc}
+
+\hline
+
+Região & REF & $\pm1$ p.p. & $\pm2{,}5$ p.p. & $\pm5$ p.p. & $\pm10$ p.p. \\
+
+\hline
+
+MG-SP-RJ & 34 &
+34 [100{,}0\%]; 0{,}00; (34--34) &
+34 [93{,}3\%]; 0{,}26; (33--35) &
+34 [53{,}3\%]; 0{,}88; (32--36) &
+34 [33{,}3\%]; 1{,}11; (33--36) \\
+
+RS & 35 &
+35 [53{,}3\%]; 0{,}68; (35--37) &
+35 [46{,}7\%]; 0{,}96; (34--38) &
+36/37 [30{,}0\%]; 1{,}37; (32--39) &
+35 [26{,}7\%]; 1{,}85; (33--40) \\
+
+MT & 29 &
+29 [100{,}0\%]; 0{,}00; (29--29) &
+29 [100{,}0\%]; 0{,}00; (29--29) &
+29 [100{,}0\%]; 0{,}00; (29--29) &
+29 [100{,}0\%]; 0{,}00; (29--29) \\
+
+AL & 18 &
+18 [100{,}0\%]; 0{,}00; (18--18) &
+18 [100{,}0\%]; 0{,}00; (18--18) &
+18 [100{,}0\%]; 0{,}00; (18--18) &
+18 [100{,}0\%]; 0{,}00; (18--18) \\
+
+BA & 11 &
+11 [100{,}0\%]; 0{,}00; (11--11) &
+11 [100{,}0\%]; 0{,}00; (11--11) &
+11 [100{,}0\%]; 0{,}00; (11--11) &
+11 [100{,}0\%]; 0{,}00; (11--11) \\
+
+PI-PE-CE & 43 &
+43 [70{,}0\%]; 0{,}50; (42--44) &
+42/44 [23{,}3\%]; 1{,}86; (39--46) &
+50 [20{,}0\%]; 2{,}71; (43--53) &
+51 [26{,}7\%]; 3{,}46; (43--59) \\
+
+\hline
+
+\end{tabular}%
+
+}
+
+\end{table}
+
+A Tabela~\ref{tab:fase1_mc_pixels} mostra uma resposta distinta para a proporção de pixels válidos. MT, AL e BA mantêm a mesma quantidade de mosaicos candidatos nas 30 repetições e em todas as amplitudes avaliadas.
+
+MG-SP-RJ mantém a mesma quantidade modal do cenário de referência, embora apresente maior dispersão nas amplitudes mais elevadas. PI-PE-CE apresenta a maior variação, com aumento da quantidade modal e do intervalo observado à medida que a amplitude cresce.
+
+Assim, a sensibilidade da heurística às perturbações de pixels válidos também depende da região, havendo casos de estabilidade na quantidade de candidatos e casos em que a variação é mais pronunciada.
+
+\subsection{Sensibilidade do critério de centralidade}
+
+A Tabela~\ref{tab:fase1_centralidade} apresenta o efeito do critério de cobertura efetiva utilizado para identificar índices centrais. Em todos os cenários desta análise, a meta de cobertura do mosaico permanece em 85\%; somente o critério de centralidade é alterado.
+
+\begin{table}[H]
+
+\centering
+
+\caption{Número de mosaicos candidatos $|M|$ em função do critério de centralidade.}
+
+\label{tab:fase1_centralidade}
+
+\footnotesize
+
+\begin{tabular}{lccc}
+
+    \toprule
+
+    \textbf{Região} &
+    \textbf{20\%} &
+    \textbf{30\%} &
+    \textbf{40\%} \\
+
+    \midrule
+
+    MG-SP-RJ & 69 & 34 & 25 \\
+    RS       & 42 & 35 & 32 \\
+    MT       & 29 & 29 & 29 \\
+    AL       & 18 & 18 & 18 \\
+    BA       & 11 & 11 & 11 \\
+    PI-PE-CE & 43 & 43 & 40 \\
+
+    \bottomrule
+
+\end{tabular}
+
+\normalsize
+
+\end{table}
+
+A análise do critério de centralidade apresenta comportamento diferente das simulações de Monte Carlo, pois altera diretamente o limiar utilizado pela heurística para identificar imagens centrais.
+
+Os efeitos mais evidentes são observados em MG-SP-RJ e RS. Em MG-SP-RJ, o número de mosaicos candidatos diminui de 69 para 25 entre os limiares de 20\% e 40\%. Em RS, a redução é de 42 para 32. MT, AL e BA permanecem invariantes nos três limiares, enquanto PI-PE-CE apresenta pequena redução no limiar de 40\%.
+
+No caso de RS, esse comportamento pode estar relacionado à existência de imagens individualmente capazes de cobrir grande parte ou a totalidade da área de interesse, associada à disponibilidade relativamente elevada de pixels limpos. Nessas condições, a alteração do critério utilizado para caracterizar uma imagem como central pode modificar quais imagens participam da formação dos candidatos. Essa interpretação é utilizada apenas para contextualizar o comportamento observado.
+
+De forma geral, a Fase~1 mostra que as perturbações podem modificar a quantidade e a constituição do espaço de mosaicos candidatos produzido pela heurística. A Fase~2 permite verificar se essas alterações também se refletem na solução selecionada pelo modelo exato.
+
+\section{Resultados da Fase 2}
+
+Na Fase~2, o modelo PLIM foi aplicado às instâncias produzidas na etapa anterior. Foram avaliadas 240 instâncias por região, totalizando 1.440 execuções nas seis regiões consideradas.
+
+A análise do critério de centralidade apresentada na Fase~1 não integra esse conjunto de execuções, uma vez que seus limiares foram avaliados de forma determinística na etapa de geração dos mosaicos candidatos.
+
+Em todas as 1.440 execuções, o modelo selecionou seis mosaicos, saturando o limite de cardinalidade $N_{\max}=6$ em todas as instâncias avaliadas. Como a cardinalidade permaneceu constante, as diferenças observadas na função objetivo decorrem da identidade e dos atributos dos mosaicos selecionados, e não da seleção de quantidades distintas de mosaicos. A análise desta etapa considera, portanto, três características complementares da solução: o valor da função objetivo, o número de composições estruturalmente distintas e a similaridade estrutural entre as soluções obtidas nas repetições de cada cenário.
+
+O valor da função objetivo permite observar o comportamento quantitativo da solução diante das perturbações. Como os atributos perturbados participam da construção da instância e do cálculo das métricas utilizadas pelo modelo, cada valor objetivo é obtido segundo os parâmetros do respectivo cenário. Assim, as diferenças em relação ao REF caracterizam a resposta da arquitetura às perturbações, mas não constituem uma reavaliação de todas as soluções sob uma única escala fixa de parâmetros de referência. A contagem de composições distintas permite verificar quantas estruturas de solução exatamente diferentes foram produzidas, enquanto a similaridade estrutural permite mensurar a magnitude dessas diferenças.
+
+Na configuração experimental com $\gamma=0,50$, cada termo positivo $E_j=A_jQ_j$ está limitado ao intervalo $[0,1]$ e a solução contém no máximo seis mosaicos. Consequentemente, a função objetivo possui limite superior igual a 6. Valores observados próximos desse limite, como em RS e MT, devem ser interpretados considerando também esse efeito de saturação, que reduz a margem disponível para variações quantitativas mesmo quando a composição da solução se altera.
+
+Nas tabelas seguintes, a linha ``Função objetivo'' apresenta a média e o desvio-padrão obtidos nas 30 execuções de cada cenário. A linha ``Composições distintas'' apresenta o número de soluções estruturalmente distintas observadas nessas execuções. A linha ``Similaridade estrutural'' apresenta a média e o desvio-padrão das 435 comparações par-a-par entre as 30 soluções de cada cenário, em escala de 0 a 1. Essas estatísticas par-a-par são utilizadas de forma descritiva para caracterizar a dispersão estrutural das soluções, sem pressupor independência estatística entre os 435 pares.
+
+Para essa análise, cada mosaico é identificado pelo conjunto de índices que o compõem, e uma solução é definida pelo conjunto não ordenado dos seis mosaicos selecionados; portanto, a ordem dos mosaicos, a ordem interna dos índices e os identificadores locais dos grupos não alteram a identidade da solução. Duas composições são consideradas distintas quando pelo menos um dos seis mosaicos apresenta um conjunto de índices diferente. A similaridade entre dois mosaicos é calculada pelo coeficiente de Jaccard \citep{jaccard1901} entre seus conjuntos de índices, e a similaridade entre duas soluções corresponde à média das seis similaridades obtidas pelo emparelhamento um-para-um que maximiza a similaridade total. Assim, o valor 1 representa identidade estrutural completa, enquanto valores progressivamente menores indicam maior diferença na constituição das soluções.
+
+\subsection{Resultados sob perturbação da cobertura de nuvens}
+
+A Tabela~\ref{tab:plim_nuvem} apresenta os resultados da Fase~2 para as perturbações da cobertura de nuvens. Para cada região, a função objetivo é apresentada como média e desvio-padrão das 30 execuções, enquanto ``Composições distintas'' informa quantas estruturas de solução exatamente diferentes foram observadas e ``Similaridade estrutural'' resume, por média e desvio-padrão, o grau de semelhança entre as soluções obtidas no mesmo cenário. A coluna REF apresenta apenas o resultado determinístico de referência e, por isso, não possui valores para as duas medidas de variabilidade estrutural.
+
+\begin{table}[H]
+
+\centering
+
+\caption{Resultados do modelo PLIM sob perturbações da cobertura de nuvens.}
+
+\label{tab:plim_nuvem}
+
+\scriptsize
+
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabular}{llccccc}
+
+\toprule
+
+\textbf{Região} &
+\textbf{Medida} &
+\textbf{REF} &
+\textbf{$\pm1$ p.p.} &
+\textbf{$\pm2{,}5$ p.p.} &
+\textbf{$\pm5$ p.p.} &
+\textbf{$\pm10$ p.p.} \\
+
+\midrule
+
+MG-SP-RJ &
+Função objetivo &
+$4{,}90$ &
+$4{,}80 \pm 0{,}04$ &
+$4{,}78 \pm 0{,}04$ &
+$4{,}76 \pm 0{,}05$ &
+$4{,}72 \pm 0{,}10$ \\
+
+&
+Composições distintas &
+-- & 17 & 22 & 30 & 30 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}765 \pm 0{,}106$ &
+$0{,}687 \pm 0{,}128$ &
+$0{,}585 \pm 0{,}138$ &
+$0{,}491 \pm 0{,}143$ \\
+
+\addlinespace
+
+RS &
+Função objetivo &
+$5{,}94$ &
+$5{,}94 \pm 0{,}00$ &
+$5{,}94 \pm 0{,}00$ &
+$5{,}94 \pm 0{,}00$ &
+$5{,}93 \pm 0{,}01$ \\
+
+&
+Composições distintas &
+-- & 30 & 30 & 30 & 29 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}437 \pm 0{,}147$ &
+$0{,}403 \pm 0{,}165$ &
+$0{,}383 \pm 0{,}176$ &
+$0{,}399 \pm 0{,}166$ \\
+
+\addlinespace
+
+MT &
+Função objetivo &
+$5{,}95$ &
+$5{,}95 \pm 0{,}02$ &
+$5{,}96 \pm 0{,}03$ &
+$5{,}97 \pm 0{,}04$ &
+$5{,}98 \pm 0{,}04$ \\
+
+&
+Composições distintas &
+-- & 17 & 27 & 29 & 30 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}764 \pm 0{,}120$ &
+$0{,}559 \pm 0{,}150$ &
+$0{,}451 \pm 0{,}160$ &
+$0{,}414 \pm 0{,}182$ \\
+
+\addlinespace
+
+AL &
+Função objetivo &
+$4{,}28$ &
+$4{,}17 \pm 0{,}02$ &
+$4{,}16 \pm 0{,}03$ &
+$4{,}20 \pm 0{,}06$ &
+$4{,}28 \pm 0{,}15$ \\
+
+&
+Composições distintas &
+-- & 8 & 10 & 16 & 26 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}866 \pm 0{,}090$ &
+$0{,}819 \pm 0{,}103$ &
+$0{,}756 \pm 0{,}116$ &
+$0{,}638 \pm 0{,}127$ \\
+
+\addlinespace
+
+BA &
+Função objetivo &
+$3{,}68$ &
+$3{,}68 \pm 0{,}02$ &
+$3{,}69 \pm 0{,}05$ &
+$3{,}75 \pm 0{,}08$ &
+$3{,}83 \pm 0{,}20$ \\
+
+&
+Composições distintas &
+-- & 3 & 4 & 7 & 21 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}968 \pm 0{,}066$ &
+$0{,}883 \pm 0{,}076$ &
+$0{,}846 \pm 0{,}096$ &
+$0{,}742 \pm 0{,}125$ \\
+
+\addlinespace
+
+PI-PE-CE &
+Função objetivo &
+$5{,}36$ &
+$5{,}36 \pm 0{,}01$ &
+$5{,}30 \pm 0{,}06$ &
+$5{,}26 \pm 0{,}08$ &
+$5{,}17 \pm 0{,}14$ \\
+
+&
+Composições distintas &
+-- & 1 & 2 & 4 & 10 \\
+
+&
+Similaridade estrutural &
+-- &
+$1{,}000 \pm 0{,}000$ &
+$0{,}915 \pm 0{,}083$ &
+$0{,}887 \pm 0{,}078$ &
+$0{,}845 \pm 0{,}088$ \\
+
+\bottomrule
+
+\end{tabular}
+
+\normalsize
+
+\end{table}
+
+Os resultados da Tabela~\ref{tab:plim_nuvem} evidenciam que estabilidade quantitativa e estabilidade estrutural constituem propriedades distintas da solução. Em vários cenários, a função objetivo apresenta baixa dispersão entre as 30 repetições, enquanto o número de composições distintas aumenta e a similaridade estrutural diminui, indicando que valores objetivos próximos podem ser obtidos por conjuntos de mosaicos substancialmente diferentes.
+
+RS constitui o caso mais evidente dessa dissociação: foram observadas 30 composições distintas em $\pm1$, $\pm2{,}5$ e $\pm5$ p.p. e 29 em $\pm10$ p.p., com similaridade estrutural média entre 0,383 e 0,437, embora a função objetivo permaneça praticamente constante em torno de 5,94. Assim, a baixa variação do valor da função objetivo não implica estabilidade na constituição dos mosaicos selecionados.
+
+MT também apresenta elevada sensibilidade estrutural à perturbação da cobertura de nuvens. O número de composições distintas aumenta de 17 em $\pm1$ p.p. para 30 em $\pm10$ p.p., enquanto a similaridade estrutural média diminui de 0,764 para 0,414. Nesse mesmo intervalo, a função objetivo média permanece próxima de 6, passando de 5,95 para 5,98, enquanto a estrutura da solução se modifica de forma expressiva.
+
+MG-SP-RJ também apresenta redução progressiva da estabilidade estrutural com o aumento da amplitude. O número de composições distintas passa de 17 em $\pm1$ p.p. para 30 em $\pm5$ e $\pm10$ p.p., enquanto a similaridade estrutural média diminui de 0,765 para 0,491. Em contraste, a função objetivo média varia de 4,80 para 4,72, mostrando que alterações substanciais na constituição das soluções podem ocorrer com variação quantitativa relativamente limitada.
+
+AL e BA apresentam comportamento intermediário. Em AL, o número de composições distintas cresce de 8 para 26 entre $\pm1$ e $\pm10$ p.p., acompanhado pela redução da similaridade estrutural média de 0,866 para 0,638. Em BA, as composições passam de 3 para 21 no mesmo intervalo, enquanto a similaridade diminui de 0,968 para 0,742.
+
+PI-PE-CE apresenta a maior estabilidade estrutural nesse experimento. Em $\pm1$ p.p., as 30 execuções produzem uma única composição, com similaridade estrutural igual a 1,000; mesmo em $\pm10$ p.p., são observadas dez composições distintas e similaridade média de 0,845. A função objetivo média varia de 5,36 para 5,17, indicando que a sensibilidade à cobertura de nuvens nessa região é menor, em termos estruturais, que a observada em RS, MT, MG-SP-RJ e AL.
+
+As diferenças regionais podem ser contextualizadas pelas condições observacionais e pela distribuição espacial da Área de Interesse em relação às cenas disponíveis, incluindo situações em que a cobertura útil é fragmentada entre tiles MGRS adjacentes e regiões com maior ocorrência de obstruções atmosféricas. Esses fatores podem ampliar ou restringir o conjunto de combinações viáveis, embora os experimentos realizados não isolem individualmente a contribuição causal de cada característica regional.
+
+De forma geral, os resultados sob perturbação de nuvens mostram que a função objetivo, a identidade exata das soluções e sua similaridade estrutural devem ser analisadas conjuntamente. A manutenção de valores objetivos próximos não constitui evidência suficiente de estabilidade da solução, pois diferentes conjuntos de mosaicos podem ocupar regiões semelhantes do espaço objetivo.
+
+\subsection{Resultados sob perturbação da proporção de pixels válidos}
+
+A Tabela~\ref{tab:plim_pixels} apresenta a mesma análise para as perturbações da proporção de pixels válidos.
+
+\begin{table}[H]
+
+\centering
+
+\caption{Resultados do modelo PLIM sob perturbações da proporção de pixels válidos.}
+
+\label{tab:plim_pixels}
+
+\scriptsize
+
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabular}{llccccc}
+
+\toprule
+
+\textbf{Região} &
+\textbf{Medida} &
+\textbf{REF} &
+\textbf{$\pm1$ p.p.} &
+\textbf{$\pm2{,}5$ p.p.} &
+\textbf{$\pm5$ p.p.} &
+\textbf{$\pm10$ p.p.} \\
+
+\midrule
+
+MG-SP-RJ &
+Função objetivo &
+$4{,}90$ &
+$4{,}89 \pm 0{,}00$ &
+$4{,}88 \pm 0{,}01$ &
+$4{,}84 \pm 0{,}02$ &
+$4{,}79 \pm 0{,}04$ \\
+
+&
+Composições distintas &
+-- & 2 & 2 & 3 & 7 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}952 \pm 0{,}055$ &
+$0{,}949 \pm 0{,}055$ &
+$0{,}951 \pm 0{,}059$ &
+$0{,}865 \pm 0{,}104$ \\
+
+\addlinespace
+
+RS &
+Função objetivo &
+$5{,}94$ &
+$5{,}93 \pm 0{,}00$ &
+$5{,}93 \pm 0{,}00$ &
+$5{,}93 \pm 0{,}00$ &
+$5{,}93 \pm 0{,}00$ \\
+
+&
+Composições distintas &
+-- & 29 & 30 & 30 & 29 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}493 \pm 0{,}165$ &
+$0{,}421 \pm 0{,}163$ &
+$0{,}444 \pm 0{,}174$ &
+$0{,}467 \pm 0{,}179$ \\
+
+\addlinespace
+
+MT &
+Função objetivo &
+$5{,}95$ &
+$5{,}93 \pm 0{,}01$ &
+$5{,}91 \pm 0{,}02$ &
+$5{,}90 \pm 0{,}03$ &
+$5{,}88 \pm 0{,}04$ \\
+
+&
+Composições distintas &
+-- & 2 & 16 & 21 & 29 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}989 \pm 0{,}042$ &
+$0{,}785 \pm 0{,}104$ &
+$0{,}660 \pm 0{,}136$ &
+$0{,}570 \pm 0{,}154$ \\
+
+\addlinespace
+
+AL &
+Função objetivo &
+$4{,}28$ &
+$4{,}17 \pm 0{,}05$ &
+$4{,}15 \pm 0{,}05$ &
+$4{,}13 \pm 0{,}06$ &
+$4{,}09 \pm 0{,}06$ \\
+
+&
+Composições distintas &
+-- & 5 & 6 & 9 & 11 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}875 \pm 0{,}083$ &
+$0{,}865 \pm 0{,}085$ &
+$0{,}828 \pm 0{,}097$ &
+$0{,}806 \pm 0{,}104$ \\
+
+\addlinespace
+
+BA &
+Função objetivo &
+$3{,}68$ &
+$3{,}67 \pm 0{,}01$ &
+$3{,}65 \pm 0{,}01$ &
+$3{,}62 \pm 0{,}03$ &
+$3{,}59 \pm 0{,}06$ \\
+
+&
+Composições distintas &
+-- & 1 & 1 & 4 & 5 \\
+
+&
+Similaridade estrutural &
+-- &
+$1{,}000 \pm 0{,}000$ &
+$1{,}000 \pm 0{,}000$ &
+$0{,}934 \pm 0{,}082$ &
+$0{,}893 \pm 0{,}080$ \\
+
+\addlinespace
+
+PI-PE-CE &
+Função objetivo &
+$5{,}36$ &
+$5{,}34 \pm 0{,}02$ &
+$5{,}18 \pm 0{,}10$ &
+$5{,}03 \pm 0{,}15$ &
+$4{,}93 \pm 0{,}19$ \\
+
+&
+Composições distintas &
+-- & 3 & 22 & 24 & 22 \\
+
+&
+Similaridade estrutural &
+-- &
+$0{,}992 \pm 0{,}017$ &
+$0{,}851 \pm 0{,}087$ &
+$0{,}779 \pm 0{,}118$ &
+$0{,}788 \pm 0{,}113$ \\
+
+\bottomrule
+
+\end{tabular}
+
+\normalsize
+
+\end{table}
+
+A Tabela~\ref{tab:plim_pixels} evidencia novamente a distinção entre estabilidade do valor objetivo e estabilidade estrutural. Em RS, a função objetivo permanece praticamente constante em torno de 5,93, mas são observadas 29 ou 30 composições distintas em todas as amplitudes, com similaridade estrutural média entre 0,421 e 0,493. Portanto, pequenas variações no valor objetivo coexistem com elevada variabilidade na constituição das soluções.
+
+Em MG-SP-RJ, a função objetivo média passa de 4,89 em $\pm1$ p.p. para 4,79 em $\pm10$ p.p. A estrutura da solução, entretanto, permanece relativamente estável nas menores amplitudes: são observadas apenas duas composições distintas em $\pm1$ e $\pm2{,}5$ p.p. e três em $\pm5$ p.p., com similaridade estrutural média próxima de 0,95. Em $\pm10$ p.p., o número de composições aumenta para sete e a similaridade diminui para 0,865, indicando maior propagação estrutural apenas na maior amplitude avaliada.
+
+Em AL, são observadas 5, 6, 9 e 11 composições distintas com o aumento da amplitude, enquanto a similaridade estrutural média varia de 0,875 em $\pm1$ p.p. para 0,806 em $\pm10$ p.p. A resposta é, portanto, gradual e menos intensa que a observada em RS.
+
+PI-PE-CE apresenta maior sensibilidade às perturbações de pixels válidos do que às perturbações de nuvens. Em $\pm1$ p.p., são observadas três composições distintas e similaridade estrutural de 0,992; nas amplitudes de $\pm2{,}5$, $\pm5$ e $\pm10$ p.p., surgem 22, 24 e 22 composições distintas, enquanto a similaridade passa para 0,851, 0,779 e 0,788, respectivamente.
+
+MT evidencia ainda que a estabilidade da quantidade de candidatos na Fase 1 não implica estabilidade da solução final. Embora a heurística produza 29 mosaicos candidatos em todas as repetições e amplitudes do experimento de pixels válidos, a Fase 2 apresenta 2, 16, 21 e 29 composições distintas, com redução da similaridade estrutural média de 0,989 para 0,570. Assim, a cardinalidade de $M$ pode permanecer invariável enquanto sua constituição e a solução ótima condicionada a esse conjunto se modificam.
+
+No mesmo conjunto de cenários, a função objetivo média de PI-PE-CE passa de 5,34 em $\pm1$ p.p. para 4,93 em $\pm10$ p.p. Nesse caso, as maiores amplitudes estão associadas simultaneamente à redução do valor objetivo, ao aumento do número de composições distintas e à diminuição da similaridade estrutural, caracterizando uma propagação mais evidente da perturbação até a solução final.
+
+A resposta às perturbações de pixels válidos também é dependente da região. BA apresenta a maior preservação estrutural relativa nesse experimento, com uma única composição e similaridade igual a 1,000 em $\pm1$ e $\pm2{,}5$ p.p.; mesmo em $\pm10$ p.p., são observadas apenas cinco composições distintas e similaridade média de 0,893. Em contraste, RS apresenta elevada variabilidade estrutural apesar da baixa variação da função objetivo. Essas diferenças indicam que a sensibilidade da arquitetura depende não apenas da amplitude da perturbação, mas também da estrutura espacial e observacional da instância analisada.
+
+A comparação entre as duas fases permite distinguir a sensibilidade do espaço de candidatos da sensibilidade da solução final. Na Fase 1, as perturbações podem alterar a quantidade, a composição ou a prioridade dos mosaicos candidatos; na Fase 2, essas alterações podem modificar a identidade dos seis mosaicos selecionados mesmo quando sua cardinalidade e o valor da função objetivo permanecem praticamente constantes.
+
+Os resultados mostram que essa propagação não ocorre de forma uniforme entre regiões nem entre atributos perturbados. Casos como RS demonstram forte variabilidade estrutural associada a valores objetivos praticamente invariantes, enquanto BA e MG-SP-RJ apresentam maior preservação estrutural nos cenários de pixels válidos. Dessa forma, a análise da função objetivo isoladamente não caracteriza de maneira suficiente a estabilidade computacional da solução.
+
+Dessa forma, a análise conjunta das duas fases evidencia três dimensões complementares da resposta da arquitetura às perturbações: a estabilidade do espaço de candidatos, a estabilidade quantitativa da função objetivo e a estabilidade estrutural da solução. A manutenção de seis mosaicos selecionados em todas as 1.440 execuções demonstra que o limite $N_{\max}=6$ foi atingível em todas as instâncias avaliadas, mas não implica que a identidade desses mosaicos permaneça estável.
