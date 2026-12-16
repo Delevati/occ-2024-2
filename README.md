@@ -1,156 +1,119 @@
+# Seleção Multitemporal de Mosaicos de Sensoriamento Remoto
 
-## Componentes do Fluxo de Trabalho
+Implementação de uma arquitetura de otimização em duas fases para a seleção multitemporal de mosaicos Sentinel-2, desenvolvida no Programa de Pós-Graduação em Informática (PPGI/UFAL).
 
-### 1. Aquisição de Imagens
+## Metodologia
 
--**`1.1-cdse-download-image-by-range.py`**: Realiza busca e download inicial de imagens Sentinel-2 por intervalo de datas
-
--**`1.2-cdse-recapture-img-not-downloaded.py`**: Recupera imagens específicas que não foram baixadas na etapa inicial
-
-### 2. Processamento e Análise Heurística
-
--**`2-heuristica-gulosa.py`**: Processa imagens e aplica algoritmo heurístico guloso para encontrar combinações iniciais de mosaicos candidatos
-
-### 3. Otimização Final
-
--**`3-cplex.py`**: Implementa modelo de Programação Linear Inteira Mista (PLIM) utilizando CPLEX para selecionar o conjunto ótimo de grupos de mosaicos
+- **Fase 1 — Heurística Gulosa:** construção de mosaicos candidatos, cálculo dos atributos agregados, cobertura geográfica, coeficientes de sobreposição espacial e preparação das instâncias de otimização.
+- **Fase 2 — Programação Linear Inteira Mista (PLIM):** seleção ótima sobre o conjunto de mosaicos candidatos utilizando IBM ILOG CPLEX.
 
 ## Estrutura do Projeto
 
 ```text
-
-coverage_otimization/
-├── code/                                    # Scripts principais de processamento
-│   ├── 1.1-cdse-download-image-by-range.py # Download inicial de imagens Sentinel-2
-│   ├── 1.2-cdse-recapture-img-not-downloaded.py # Recuperação de imagens específicas
-│   ├── 2-heuristica-gulosa.py              # Implementação da heurística gulosa
-│   ├── 3-cplex.py                          # Modelo PLIM com IBM CPLEX
-│   ├── .env                                # Variáveis de ambiente (credenciais CDSE)
-│   ├── APA-input/                          # Diretório com shapefiles das áreas de interesse
-│   │   ├── primarios/                      # Shapefiles originais das AOIs
-│   │   │   ├── AL/                         # Área de Alagoas
-│   │   │   ├── BA/                         # Área da Bahia
-│   │   │   ├── MG/                         # Área de Minas Gerais
-│   │   │   ├── MG-SP-RJ/                   # Área da Mantiqueira (MG-SP-RJ)
-│   │   │   ├── PI-PE-CE/                   # Área do Piauí-Pernambuco-Ceará
-│   │   │   └── RS/                         # Área do Rio Grande do Sul
-│   │   └── recapture/                      # Áreas processadas com dados organizados
-│   │       ├── AL/                         # Contém shapefiles, JSONs e resultados para AL
-│   │       ├── BA/                         # Contém shapefiles, JSONs e resultados para BA
-│   │       ├── MG/                         # Contém shapefiles, JSONs e resultados para MG
-│   │       ├── MG-SP-RJ/                   # Contém shapefiles, JSONs e resultados para Mantiqueira
-│   │       ├── PI-PE-CE/                   # Contém shapefiles, JSONs e resultados para PI-PE-CE
-│   │       └── RS/                         # Contém shapefiles, JSONs e resultados para RS
-│   ├── cplex_utils/                        # Módulo de utilitários para o algoritmo CPLEX
-│   │   ├── __init__.py
-│   │   ├── validation.py                   # Utilitário de validação de resultados do modelo
-│   │   └── save_log.py                     # Utilitário para logs de mosaicos selecionados
-│   ├── greedy_utils/                       # Módulo de utilitários para o algoritmo Guloso
-│   │   ├── __init__.py
-│   │   ├── configuration.py                # Configurações globais e parâmetros
-│   │   ├── file_utils.py                   # Utilitários para manipulação de arquivos
-│   │   ├── image_processing.py             # Funções de processamento de imagens
-│   │   ├── json_utils.py                   # Utilitários para manipulação de JSON
-│   │   ├── metadata_utils.py               # Funções para metadados de imagens
-│   │   ├── plotting_utils.py               # Funções de plotagem e visualização
-│   │   └── processing_utils.py             # Funções de processamento de imagens ZIP
-│   ├── output_log_cplex/                   # Logs e resultados da otimização CPLEX
-│   │   ├── selected_mosaics_log.txt        # Log detalhado dos mosaicos selecionados
-│   │   └── *.json                          # Resultados por região (AL, BA, MG, etc.)
-│   └── cplex_env/                          # Ambiente virtual Python para CPLEX
-├── external_utils/                         # Scripts auxiliares e utilitários externos
-├── results/                                # Resultados finais de processamento
-├── submission/                             # Artigos e documentos de submissão
-└── apresent/                              # Apresentações e slides
-
+occ-2024-2/
+├── code/
+│   ├── download_sentinel2.py
+│   ├── phase1_greedy.py
+│   ├── phase2_cplex_gamma.py
+│   ├── phase2_cplex_monte_carlo.py
+│   ├── greedy_utils/
+│   └── APA-input/
+│       └── recapture/
+│           ├── AL/
+│           ├── BA/
+│           ├── MG-SP-RJ/
+│           ├── MT/
+│           ├── PI-PE-CE/
+│           └── RS/
+├── external_utils/
+├── dissertacao/
+├── defesa-17122026/
+├── requirements.txt
+└── README.md
 ```
 
-## Fluxo de Execução
+## Componentes
 
-### Pré-requisitos
+| Arquivo | Descrição |
+|---|---|
+| `download_sentinel2.py` | Aquisição de produtos Sentinel-2 pelo CDSE |
+| `phase1_greedy.py` | Construção heurística dos mosaicos e preparação das instâncias |
+| `phase2_cplex_gamma.py` | Otimização de referência e sensibilidade de gamma |
+| `phase2_cplex_monte_carlo.py` | Otimização das instâncias Monte Carlo |
+| `greedy_utils/` | Funções auxiliares de processamento |
+| `external_utils/` | Módulos auxiliares, validações e geração de figuras |
 
-1. Configure as credenciais do Copernicus Data Space Ecosystem (CDSE) no arquivo [`code/.env`](code/.env)
-2. Certifique-se de ter os shapefiles das áreas de interesse em [`code/APA-input/primarios/`](code/APA-input/primarios/)
+## Parâmetros de Otimização
 
-### Execução Sequencial
+### Fase 1
 
-#### Etapa 1: Download de Imagens
+| Parâmetro | Valor |
+|---|---:|
+| Cobertura efetiva mínima para centralidade | 30% |
+| Cobertura geográfica mínima | 2% |
+| Cobertura máxima de nuvens | 40% |
+| Janela temporal máxima | 5 dias |
+| Contribuição incremental mínima | 5% |
+| Meta de cobertura geográfica | 85% |
+
+### Fase 2
+
+| Parâmetro | Valor |
+|---|---:|
+| Número máximo de mosaicos | 6 |
+| Sobreposição espacial mínima | 80% |
+| Cobertura máxima de nuvens | 40% |
+| Penalização por nuvens (gamma) | 0,5 |
+| Exclusividade de índices | Ativa |
+
+## Delineamento Experimental
+
+A análise de sensibilidade considera perturbações independentes na cobertura de nuvens e na proporção de pixels válidos, com distribuição uniforme e amplitudes de ±1, ±2,5, ±5 e ±10 pontos percentuais.
+
+São realizadas 30 repetições por configuração experimental, considerando seis áreas de estudo.
+
+| Experimento | Instâncias |
+|---|---:|
+| Referência | 6 |
+| Monte Carlo — cobertura de nuvens | 720 |
+| Monte Carlo — pixels válidos | 720 |
+| Sensibilidade da centralidade | 12 |
+| Total de instâncias | 1.458 |
+
+A Fase 2 Monte Carlo contempla 1.440 instâncias de otimização.
+
+## Execução
+
+### Dependências
 
 ```bash
-
-cdcode/
-
-python1.1-cdse-download-image-by-range.py
-
-python1.2-cdse-recapture-img-not-downloaded.py# Se necessário recuperar imagens específicas
-
+pip install -r requirements.txt
 ```
 
-**Saídas da Etapa 1:**
+A execução requer IBM ILOG CPLEX, DOcplex e credenciais CDSE para aquisição das imagens.
 
-- Imagens Sentinel-2 baixadas no diretório configurado
-- Logs de download
-
-#### Etapa 2: Processamento Heurístico Guloso
+### Aquisição
 
 ```bash
-
-cdcode/
-
-python2-heuristica-gulosa.py
-
+python code/download_sentinel2.py --help
 ```
 
-**Pré-condições:**
-
-- Imagens Sentinel-2 disponíveis da Etapa 1
-- Shapefiles das AOIs em [`APA-input/primarios/`](code/APA-input/primarios/)
-
-**Saídas da Etapa 2:**
-
-- Arquivo `optimization_parameters.json` com grupos de mosaicos candidatos
-- Metadados de imagens processadas
-- Logs de processamento em [`greedy_utils/`](code/greedy_utils/)
-
-#### Etapa 3: Otimização CPLEX
+### Fase 1
 
 ```bash
-
-cdcode/
-
-python3-cplex.py
-
+python code/phase1_greedy.py --state AL
 ```
 
-**Pré-condições:**
+### Fase 2
 
-- Arquivo `optimization_parameters.json` da Etapa 2
-- IBM CPLEX instalado e configurado
+```bash
+python code/phase2_cplex_gamma.py
+python code/phase2_cplex_monte_carlo.py
+```
 
-**Saídas da Etapa 3:**
+Os parâmetros de execução podem ser consultados utilizando a opção `--help` dos respectivos scripts.
 
-- Grupos de mosaicos otimizados selecionados
-- Logs detalhados em [`output_log_cplex/`](code/output_log_cplex/)
-- Resultados por região no formato JSON
+## Documentação
 
-## Configuração por Região
-
-Para processar uma região específica, ajuste os caminhos nos scripts:
-
--**AL**: [`code/APA-input/recapture/AL/`](code/APA-input/recapture/AL/)
-
--**BA**: [`code/APA-input/recapture/BA/`](code/APA-input/recapture/BA/)
-
--**MG**: [`code/APA-input/recapture/MG/`](code/APA-input/recapture/MG/)
-
--**MG-SP-RJ**: [`code/APA-input/recapture/MG-SP-RJ/`](code/APA-input/recapture/MG-SP-RJ/)
-
--**PI-PE-CE**: [`code/APA-input/recapture/PI-PE-CE/`](code/APA-input/recapture/PI-PE-CE/)
-
--**RS**: [`code/APA-input/recapture/RS/`](code/APA-input/recapture/RS/)
-
-Cada região deve conter:
-
-- Shapefile da área de interesse
-- Diretório `greedy/` para resultados da heurística
-- Arquivos de configuração específicos da região
+- [Dissertação de mestrado](dissertacao/)
+- [Apresentação da defesa](defesa-17122026/)
