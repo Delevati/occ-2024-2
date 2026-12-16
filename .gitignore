@@ -1,73 +1,100 @@
-# Byte-compiled / optimized / DLL files
+# ============================================================
+# Python - cache e arquivos compilados
+# ============================================================
+
 __pycache__/
-*.py[cod
+*.py[cod]
 *$py.class
+*.so
+.Python
+__pypackages__/
 
-# Ignorar qualquer pasta chamada cplex_env em qualquer lugar
-**/cplex_env/
+# ============================================================
+# Ambientes virtuais
+# ============================================================
 
-# Ignorar qualquer pasta chamada .venv em qualquer lugar
-**/.venv/
-
-# Ignorar resultados grandes
-results/final_mosaics-old/
-
-# Ignorar ambientes virtuais comuns
-.env
-.venv
-env/
+.venv/
+.venv_*/
 venv/
+venv_*/
+env/
 ENV/
 env.bak/
 venv.bak/
+cplex_env/
+conda/
 
-# folders
+# ============================================================
+# Credenciais e configuracoes locais
+# ============================================================
+
+.env
+.env.*
+!.env.example
+.pypirc
+.pdm.toml
+.pdm-python
+
+# ============================================================
+# Backups e arquivos compactados
+# ============================================================
+
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+
 primarios/
 backup/
-apresent/beamer-presentation/
-conda/
-results/final_mosaics-old/
+backups/
+estrutura_projeto.txt
 
+# ============================================================
+# Dados geoespaciais de grande volume
+# ============================================================
 
-# article extensions
-submission/*
+*.tif
+*.tiff
+*.jp2
+*.SAFE/
+*.safe/
 
-# REGRAS PARA A PASTA artigo-sbpo-multiple-results
-!submission/artigo-sbpo-multiple-results/
-submission/artigo-sbpo-multiple-results/*
-!submission/artigo-sbpo-multiple-results/artigo-sbpo.tex
-!submission/artigo-sbpo-multiple-results/artigo-sbpo.pdf
-!submission/artigo-sbpo-multiple-results/img/
-!submission/artigo-sbpo-multiple-results/img/**
-
-# REGRAS PARA A PASTA artigo-aprovado
-!submission/artigo-aprovado/
-submission/artigo-aprovado/*
-!submission/artigo-aprovado/artigo-sbpo.tex
-!submission/artigo-aprovado/artigo-sbpo.pdf
-!submission/artigo-aprovado/img/
-!submission/artigo-aprovado/img/**
-
-# REGRAS PARA A PASTA resumo-sbpo
-!submission/resumo-sbpo/
-submission/resumo-sbpo/*
-!submission/resumo-sbpo/resumo-sbpo.tex
-!submission/resumo-sbpo/resumo-sbpo.pdf
-!submission/resumo-sbpo/img/
-!submission/resumo-sbpo/img/**
-
-# Macos DS_Store
-.DS_Store
-
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
 downloads/
+mask_cache/
+
+# ============================================================
+# Resultados e arquivos temporarios
+# ============================================================
+
+results/final_mosaics-old/
+results/final_mosaics/
+
+code/output_log_cplex/
+
+*.log
+*.tmp
+*.temp
+*.bak
+
+# ============================================================
+# CPLEX - arquivos temporarios e diagnosticos
+# ============================================================
+
+*.sav
+*.mst
+*.bas
+*.lp
+*.mps
+*.prm
+
+# ============================================================
+# Distribuicao e empacotamento Python
+# ============================================================
+
+build/
+dist/
+develop-eggs/
 eggs/
 .eggs/
 lib/
@@ -81,28 +108,20 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-
-# PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
+.pdm-build/
 
-results/final_mosaics-old/
-*.tif
-**/*.tif
+# ============================================================
+# Testes e analise estatica
+# ============================================================
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-# Unit test / coverage reports
 htmlcov/
 .tox/
 .nox/
 .coverage
 .coverage.*
-.cache
+.cache/
 nosetests.xml
 coverage.xml
 *.cover
@@ -110,122 +129,98 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 cover/
-
-# Translations
-*.mo
-*.pot
-
-# Django stuff:
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-
-# Flask stuff:
-instance/
-.webassets-cache
-
-# Scrapy stuff:
-.scrapy
-
-# Sphinx documentation
-docs/_build/
-
-# PyBuilder
-.pybuilder/
-target/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# IPython
-profile_default/
-ipython_config.py
-
-# pyenv
-#   For a library or package, you might want to ignore these files since the code is
-#   intended to run in multiple environments; otherwise, check them in:
-# .python-version
-
-# pipenv
-#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
-#   However, in case of collaboration, if having platform-specific dependencies or dependencies
-#   having no cross-platform support, pipenv may install dependencies that don't work, or not
-#   install all needed dependencies.
-#Pipfile.lock
-
-# UV
-#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#uv.lock
-
-# poetry
-#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
-#poetry.lock
-
-# pdm
-#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
-#pdm.lock
-#   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
-#   in version control.
-#   https://pdm.fming.dev/latest/usage/project/#working-with-version-control
-.pdm.toml
-.pdm-python
-.pdm-build/
-
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
-__pypackages__/
-
-# Celery stuff
-celerybeat-schedule
-celerybeat.pid
-
-# SageMath parsed files
-*.sage.py
-
-# Environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-
-# Spyder project settings
-.spyderproject
-.spyproject
-
-# Rope project settings
-.ropeproject
-
-# mkdocs documentation
-/site
-
-# mypy
 .mypy_cache/
 .dmypy.json
 dmypy.json
-
-# Pyre type checker
 .pyre/
-
-# pytype static type analyzer
 .pytype/
-
-# Cython debug symbols
 cython_debug/
 
-# PyCharm
-#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#  and can be added to the global gitignore or merged into this file.  For a more nuclear
-#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
-#.idea/
+# ============================================================
+# Jupyter e IPython
+# ============================================================
 
-# PyPI configuration file
-.pypirc
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+
+# ============================================================
+# Editores e sistemas operacionais
+# ============================================================
+
+.vscode/
+.idea/
+.spyderproject
+.spyproject
+.ropeproject
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# LaTeX e Beamer - arquivos de compilacao
+# ============================================================
+
+*.aux
+*.fdb_latexmk
+*.fls
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.lof
+*.lot
+*.xdv
+*.vrb
+
+# ============================================================
+# Apresentacoes
+# ============================================================
+
+apresent/beamer-presentation/
+
+# ============================================================
+# Publicacoes cientificas
+# ============================================================
+
+submission/*
+
+# Artigo SBPO - multiplos resultados
+!submission/artigo-sbpo-multiple-results/
+submission/artigo-sbpo-multiple-results/*
+!submission/artigo-sbpo-multiple-results/artigo-sbpo.tex
+!submission/artigo-sbpo-multiple-results/artigo-sbpo.pdf
+!submission/artigo-sbpo-multiple-results/img/
+!submission/artigo-sbpo-multiple-results/img/**
+
+# Artigo aprovado
+!submission/artigo-aprovado/
+submission/artigo-aprovado/*
+!submission/artigo-aprovado/artigo-sbpo.tex
+!submission/artigo-aprovado/artigo-sbpo.pdf
+!submission/artigo-aprovado/artigo-primeiro-estudo.pdf
+!submission/artigo-aprovado/img/
+!submission/artigo-aprovado/img/**
+
+# Resumo SBPO
+!submission/resumo-sbpo/
+submission/resumo-sbpo/*
+!submission/resumo-sbpo/resumo-sbpo.tex
+!submission/resumo-sbpo/resumo-sbpo.pdf
+!submission/resumo-sbpo/img/
+!submission/resumo-sbpo/img/**
+
+# ============================================================
+# Documentacao
+# ============================================================
+
+docs/_build/
+/site/
+
+*.png
