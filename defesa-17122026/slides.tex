@@ -1,0 +1,711 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,graphicx}
+\usepackage{tikz}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\area}{area}
+\DeclareMathOperator{\cob}{cobertura}
+\DeclareMathOperator{\ganho}{ganho}
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\definecolor{artblue}{HTML}{005596}
+\definecolor{artgreen}{HTML}{2E7D32}
+\definecolor{artlavender}{HTML}{D4D4EB}
+\definecolor{artfootleft}{HTML}{BFBFE3}
+\definecolor{artfootmid}{HTML}{CCCCE9}
+\definecolor{artfootright}{HTML}{D4D4EB}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{frametitle}{fg=black,bg=artlavender}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{itemize item}{fg=blue!70!black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{items}[circle]
+\setbeamersize{text margin left=5mm,text margin right=5mm}
+\setbeamertemplate{headline}{}
+% Cabeçalho e rodapé inspirados diretamente nos slides do artigo.
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=6.2mm,dp=2.4mm,leftskip=3mm,rightskip=17mm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,inner sep=0pt] at ([xshift=-6.6mm,yshift=.38mm]current page.north east)
+      {\includegraphics[height=14mm]{img/ufal1.png}};
+  \end{tikzpicture}\vskip3mm
+}
+\setbeamercolor{author in head/foot}{fg=black,bg=artfootleft}
+\setbeamercolor{title in head/foot}{fg=black,bg=artfootmid}
+\setbeamercolor{date in head/foot}{fg=black,bg=artfootright}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.4mm,dp=.9mm,leftskip=2mm]{author in head/foot}%
+    \fontsize{6}{7}\selectfont\bfseries Luryan Delevati Dorneles
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.63\paperwidth,ht=2.4mm,dp=.9mm,center]{title in head/foot}%
+    \fontsize{6}{7}\selectfont Defesa de Mestrado -- PPGI/UFAL
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.15\paperwidth,ht=2.4mm,dp=.9mm,right,rightskip=1.5mm]{date in head/foot}%
+    \fontsize{6}{7}\selectfont\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}}%
+}
+% Subtítulos em texto, sem cartões nem sombras.
+\newcommand{\subtitulo}[1]{\par\medskip{\color{artblue}\bfseries #1}\par\smallskip}
+\setbeamertemplate{note page}[plain]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Notas opcionais para ensaio; não aparecem nos slides.
+\setbeameroption{show notes on second screen=right}
+
+
+\title[Defesa de Mestrado]{Seleção Multitemporal de Mosaicos de Sensoriamento Remoto por Heurística Gulosa e Programação Linear Inteira Mista: Análise de Sensibilidade a Incertezas Observacionais}
+\author[L. D. Dorneles]{Luryan Delevati Dorneles}
+\institute[IC-UFAL]{Instituto de Computação\\ UFAL\\[1mm] Orientadores: Prof. Dr. Ícaro Bezerra Queiroz de Araújo\\ Prof. Dr. Glauber Rodrigues Leite}
+\date[17/12/2026]{17 de dezembro de 2026}
+\newcommand{\fonte}[1]{\par\vspace{1mm}{\tiny\color{gray}#1}}
+\newcommand{\algline}[2]{\makebox[2.4em][r]{\tiny\textcolor{gray}{#1}}\hspace{0.5em}#2\par}
+% Caminhos originais da pasta img/; dois logos na capa.
+\newcommand{\logoscentrais}{%
+  \includegraphics[height=13mm]{img/ufal.jpg}\hspace{6mm}%
+  \includegraphics[height=13mm]{img/logo-ic.png}%
+}
+\begin{document}
+% Capa: título azul, subtítulo cinza, autor, orientadores e logos centrais.
+\begin{frame}[plain]
+\centering
+{\color{artblue}\bfseries\fontsize{14.5}{17}\selectfont
+Seleção Multitemporal de Mosaicos de Sensoriamento Remoto\\
+por Heurística Gulosa e Programação Linear Inteira Mista\par}
+\vspace{3mm}
+{\color{black!80}\fontsize{12}{14}\selectfont
+Análise de Sensibilidade a Incertezas Observacionais\par}
+\vspace{6mm}
+{\large\bfseries Luryan Delevati Dorneles\par}
+\vspace{2mm}
+{\small Orientadores: Prof. Dr. Ícaro Bezerra Queiroz de Araújo\par
+Prof. Dr. Glauber Rodrigues Leite\par}
+\vspace{4mm}
+\logoscentrais\par
+\vspace{3mm}
+{\small Universidade Federal de Alagoas -- Instituto de Computação\par
+Programa de Pós-Graduação em Informática\par}
+\vspace{2mm}
+{\small 17 de dezembro de 2026\par}
+\note{
+Boa tarde. Apresento minha pesquisa de mestrado sobre a \textbf{seleção multitemporal de mosaicos de sensoriamento remoto}, desenvolvida no PPGI da UFAL, sob orientação dos professores Ícaro e Glauber.
+\par\medskip
+O trabalho combina uma heurística gulosa com programação linear inteira mista e investiga como as incertezas nos atributos observacionais se propagam até a decisão de seleção.
+}
+\end{frame}
+
+% 01 ------------------------------------------------
+\section{Introdução}
+\begin{frame}{Introdução}
+\begin{itemize}
+ \item \textbf{Motivação:} monitoramento multitemporal de UCs.
+ \item \textbf{Problema:} seleção combinatória de observações.
+ \item \textbf{Objetivo:} cobertura útil + qualidade + consistência espacial.
+ \item \textbf{Método:} heurística gulosa + PLIM.
+ \item \textbf{Investigação:} sensibilidade às incertezas observacionais.
+\end{itemize}
+\note{
+O trabalho parte da necessidade de monitorar unidades de conservação em diferentes períodos. Computacionalmente, esse contexto se traduz em um \textbf{problema de seleção combinatória}: dentre as observações disponíveis, quais devem compor os mosaicos e quais mosaicos devem ser selecionados?
+\par\medskip
+Busco conciliar cobertura útil, qualidade observacional e consistência espacial. Para isso, construo candidatos por meio de uma heurística gulosa e seleciono uma solução por PLIM. Em seguida, investigo a \textbf{sensibilidade da decisão} às incertezas nos dados de entrada.
+}
+\end{frame}
+
+% 02 ------------------------------------------------
+\begin{frame}{Caracterização do problema}
+\begin{columns}[c,onlytextwidth]
+\column{.48\textwidth}
+\begin{itemize}
+ \item \textbf{Sentinel-2:} cenas, datas e geometrias.
+ \item \textbf{MGRS:} tiles $\cap$ Área de Interesse (AoI).
+ \item Cobertura geográfica $\neq$ cobertura efetiva.
+ \item Nuvens $\neq$ \textit{NoData}.
+ \item \textbf{Mosaico:} complementaridade espacial + compatibilidade temporal.
+ \item \textbf{Multitemporal:} sobreposição entre mosaicos.
+\end{itemize}
+\column{.48\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{img/mapa-mgrs-tiles-pixelnodata-pepice-1-2.png}
+\end{columns}
+\note{
+As imagens Sentinel-2 estão organizadas em tiles da grade MGRS. Uma área de interesse pode interceptar várias tiles, tornando necessária a combinação de observações complementares.
+\par\medskip
+\textbf{Cobertura geográfica não é sinônimo de cobertura efetiva}: nuvens interferem na observação, enquanto NoData representa ausência de informação. Por isso, esses atributos são tratados separadamente.
+\par\medskip
+Na formação de cada mosaico, procuro complementaridade espacial e compatibilidade temporal. Entre mosaicos, a sobreposição espacial permite comparar regiões comuns em diferentes períodos.
+}
+\end{frame}
+
+% 03 ------------------------------------------------
+\section{Fundamentação}
+\begin{frame}{Fundamentação computacional}
+\textbf{Set Cover Problem}
+\[
+ \min_{\mathcal C\subseteq\mathcal S}\sum_{S\in\mathcal C}c(S)
+ \qquad\text{s.a.}\qquad\bigcup_{S\in\mathcal C}S=\mathcal U
+\]
+\begin{itemize}
+ \item Universo $\mathcal U$: AoI; subconjuntos $\mathcal S$: observações.
+ \item NP-completude (decisão); NP-dificuldade (otimização).
+ \item \textbf{Espaço combinatório:} até $2^{|I|}$ subconjuntos.
+ \item \textbf{Dimensionalidade:} $10^8$ pixels por tile nominal (100 km; 10 m).
+ \item Heurística construtiva $\rightarrow$ redução do espaço de busca.
+ \item Método exato $\rightarrow$ seleção entre candidatos.
+\end{itemize}
+\note{
+A fundamentação computacional vem do \textbf{Set Cover Problem}. Temos um universo a cobrir, representado pela AoI, e subconjuntos correspondentes às observações disponíveis. O problema clássico de decisão é NP-completo, e sua versão de otimização é NP-difícil.
+\par\medskip
+Com $|I|$ observações, existem até $2^{|I|}$ subconjuntos possíveis. Além disso, uma tile de 100 km, a 10 metros, contém cerca de cem milhões de pixels.
+\par\medskip
+A estratégia é reduzir o espaço combinatório por uma heurística construtiva e resolver exatamente a seleção entre os candidatos gerados.
+}
+\end{frame}
+
+% 04 ------------------------------------------------
+\begin{frame}{Trabalhos relacionados e diferencial}
+\begin{itemize}
+ \item \textbf{Composição por pixel:} pontuação radiométrica (Shepherd et al.).
+ \item \textbf{SIMCOP:} seleção de cenas para cobertura; CP / ILP (Combarro Simón et al.).
+ \item \textbf{Métodos exatos:} MILP / \textit{branch-and-bound} (Swat et al.).
+\end{itemize}
+\subtitulo{Diferencial da pesquisa}
+\begin{itemize}
+ \item Seleção de múltiplos mosaicos espacialmente consistentes.
+ \item Incertezas observacionais $\rightarrow$ instância $\rightarrow$ decisão.
+\end{itemize}
+
+\note{
+Na literatura, Shepherd e colaboradores trabalham com composição por pixel, utilizando critérios de qualidade radiométrica. O SIMCOP aproxima o problema da seleção de cenas para cobertura, com programação por restrições e programação inteira. Swat e colaboradores empregam métodos exatos, incluindo branch-and-bound.
+\par\medskip
+O diferencial que proponho é a \textbf{seleção de múltiplos mosaicos espacialmente consistentes}, associada à investigação da propagação das incertezas observacionais: dos atributos de entrada à construção da instância e, finalmente, à decisão.
+}
+\end{frame}
+
+% 05 ------------------------------------------------
+\section{Metodologia}
+\begin{frame}{Arquitetura proposta}
+\subtitulo{Fase 1 -- Heurística gulosa}
+ Catálogo $I$ $\rightarrow$ atributos $\rightarrow$ mosaicos candidatos $M$.\\[1mm]
+ \textbf{Redução do espaço de busca e construção da instância.}
+
+\subtitulo{Fase 2 -- PLIM / CPLEX}
+ Instância $M$ $\rightarrow$ seleção combinatória $\rightarrow$ solução.\\[1mm]
+ \textbf{Otimalidade condicionada a $M$.}
+
+\note{
+Dividi o método em duas fases. Na primeira, recebo o catálogo de observações, calculo os atributos e construo um conjunto de mosaicos candidatos por meio da \textbf{heurística gulosa}. Essa etapa reduz o espaço de busca e determina as alternativas disponíveis.
+\par\medskip
+Na segunda, utilizo essas alternativas como entrada de um PLIM, resolvido pelo CPLEX. A decisão passa a ser sobre mosaicos, não sobre cenas isoladas. A garantia de otimalidade é \textbf{condicionada ao conjunto de candidatos} produzido na primeira fase.
+}
+\end{frame}
+
+% 06 ------------------------------------------------
+\begin{frame}{Aquisição e estruturação dos dados}
+\begin{itemize}
+ \item Recorte espacial e temporal $\rightarrow$ catálogo $I$; índice $i$, data $t_i$.
+ \item Geometrias, TCI (10 m) e máscaras de probabilidade de nuvens (20 m).
+\end{itemize}
+\begin{columns}[T,onlytextwidth]
+\column{.51\textwidth}
+\subtitulo{Atributos observacionais}
+\begin{tabular}{@{}ll@{}}
+$A_i$ & Cobertura geográfica\\
+$P_i$ & Proporção de pixels válidos\\
+$N_i$ & Cobertura de nuvens\\
+\end{tabular}
+
+\column{.47\textwidth}
+\subtitulo{Métricas derivadas}
+\[Q_i=(1-N_i)P_i\quad\text{(qualidade)}\]
+\[E_i=A_iP_i\quad\text{(cobertura efetiva)}\]
+
+\end{columns}
+\begin{itemize}
+ \item Normalização: proporções em $[0,1]$.
+ \item Qualidade orientada ao uso; KDD (referência conceitual).
+ \item \textbf{Proveniência:} atributos de origem + regras de derivação.
+\end{itemize}
+\note{
+Inicialmente, delimito a área e o período de estudo e estruturo o catálogo. Para cada cena, utilizo a geometria, o TCI de 10 metros e a máscara de nuvens de 20 metros.
+\par\medskip
+Extraio três atributos: cobertura geográfica $A_i$, proporção de pixels válidos $P_i$ e cobertura de nuvens $N_i$. A qualidade $Q_i$ combina validade e ausência de nebulosidade; a cobertura efetiva $E_i$ pondera a cobertura geográfica pela validade.
+\par\medskip
+Todos são normalizados entre zero e um. Assim, preservo a \textbf{proveniência dos atributos} e as regras de derivação das métricas.
+}
+\end{frame}
+
+% 07 ------------------------------------------------
+\begin{frame}{Fase 1 -- Critérios da heurística}
+\begin{tabular}{@{}lll@{}}
+\toprule Critério & Parâmetro & Valor \\ \midrule
+Elegibilidade geográfica & $A_I^{\min}$ & 2\%\\
+Limite de nuvens & $N_M^{\max}$ & 40\%\\
+Centralidade & $E_{\mathrm{cent}}^{\min}$ & 30\%\\
+Compatibilidade temporal & $\Delta T_{\max}$ & 5 dias\\
+Ganho incremental & $\Delta A_{\min}$ & 5\%\\
+Meta de cobertura & $A_M^{\mathrm{alvo}}$ & 85\%\\\bottomrule
+\end{tabular}
+\begin{itemize}
+ \item Central $\rightarrow$ busca inicial $\pm5$ dias $\rightarrow$ complementares.
+ \item Compatibilidade dinâmica: $|t_k-t_i|\le\Delta T_{\max}$, $\forall i\in M_{\mathrm{novo}}$.
+ \item Prioridade por $E_i$; sobreposição; ganho incremental; parada.
+\end{itemize}
+\note{
+Estabeleço inicialmente dois filtros: cobertura geográfica mínima de 2\% e nebulosidade máxima de 40\%. Para iniciar um mosaico, a imagem central deve alcançar 30\% de cobertura efetiva.
+\par\medskip
+A partir da central, busco complementares nos cinco dias anteriores e posteriores. A compatibilidade é dinâmica: cada nova cena deve respeitar o limite de cinco dias em relação a todas as componentes já inseridas.
+\par\medskip
+A prioridade gulosa é dada por $E_i$. Verifico a sobreposição e exijo ganho incremental mínimo de 5\%, buscando atingir a meta operacional de 85\% de cobertura.
+}
+\end{frame}
+
+\begin{frame}{Fase 1 -- Algoritmo 1: formação de candidatos}
+\footnotesize
+\textbf{Entrada:} $I,A,\Delta T_{\max},\Delta A_{\min},A_M^{\mathrm{alvo}},A_I^{\min},N_M^{\max},E_{\mathrm{cent}}^{\min}$ \quad \textbf{Saída:} $M$.
+\vspace{1mm}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\algline{1--2}{$M,I_{\mathrm{proc}}\leftarrow\varnothing$}
+\algline{3}{$I\leftarrow\{i\in I:N_i\le N_M^{\max}\land A_i\ge A_I^{\min}\}$}
+\algline{4}{Calcular $Q_i=(1-N_i)P_i$, $E_i=A_iP_i$}
+\algline{5}{\textbf{while} existir central não processado \textbf{do}}
+\algline{6}{\quad $M_{\mathrm{novo}}\leftarrow\varnothing$}
+\algline{7}{\quad $i^*\leftarrow\argmax E_i$}
+\hspace{3.5em}$i\in I\setminus I_{\mathrm{proc}},\ E_i\ge E_{\mathrm{cent}}^{\min}$\par
+\algline{8}{\quad $M_{\mathrm{novo}}\leftarrow M_{\mathrm{novo}}\cup\{i^*\}$}
+\algline{9}{\quad $I_{\mathrm{comp}}\leftarrow\{k\in I\setminus\{i^*\}:$}
+\hspace{3.8em}$|t_k-t_{i^*}|\le\Delta T_{\max}\}$\par
+\algline{10}{\quad \textbf{while} $I_{\mathrm{comp}}\ne\varnothing$ \textbf{e}}
+\hspace{3.8em}$\cob(M_{\mathrm{novo}})<A_M^{\mathrm{alvo}}$ \textbf{do}\par
+\algline{11}{\qquad Filtrar $I_{\mathrm{comp}}$ por sobreposição}
+\algline{12--14}{\qquad \textbf{if} $I_{\mathrm{comp}}=\varnothing$ \textbf{then break}}
+\column{.49\textwidth}
+\algline{15}{\qquad $k^*\leftarrow\argmax_{k\in I_{\mathrm{comp}}}E_k$}
+\algline{16--18}{\qquad \textbf{if} $\ganho(k^*,M_{\mathrm{novo}})<\Delta A_{\min}$}
+\hspace{4.3em}\textbf{then break}\par
+\algline{19}{\qquad $M_{\mathrm{novo}}\leftarrow M_{\mathrm{novo}}\cup\{k^*\}$}
+\algline{20}{\qquad $I_{\mathrm{comp}}\leftarrow\{k\in I_{\mathrm{comp}}\setminus\{k^*\}:$}
+\hspace{4.3em}$|t_k-t_i|\le\Delta T_{\max},\ \forall i\in M_{\mathrm{novo}}\}$\par
+\algline{21}{\quad \textbf{end while}}
+\algline{22}{\quad \textbf{if} $|M_{\mathrm{novo}}|\ge2$ \textbf{ou}}
+\hspace{3.8em}$\cob(M_{\mathrm{novo}})\ge A_M^{\mathrm{alvo}}$ \textbf{then}\par
+\algline{23}{\qquad $M\leftarrow M\cup\{M_{\mathrm{novo}}\}$}
+\algline{24}{\quad \textbf{end if}}
+\algline{25}{\quad $I_{\mathrm{proc}}\leftarrow I_{\mathrm{proc}}\cup\{i^*\}$}
+\algline{26}{\textbf{end while}}
+\algline{27}{\textbf{return} $M$}
+\end{columns}
+\note{
+Inicializo o conjunto de mosaicos e o controle de centrais processadas. Aplico os filtros de cobertura e nuvens e calculo $Q_i$ e $E_i$.
+\par\medskip
+Seleciono a central elegível de maior cobertura efetiva e construo o conjunto de complementares dentro da janela de cinco dias. Enquanto houver alternativas e a meta não for atingida, filtro por sobreposição, seleciono a complementar de maior $E_i$ e verifico seu ganho incremental.
+\par\medskip
+Se o ganho for suficiente, incorporo a cena e atualizo a compatibilidade temporal em relação a todas as componentes. Caso contrário, encerro a expansão.
+\par\medskip
+Registro o candidato quando satisfaz o critério de aceitação, marco a central como processada e repito até esgotar as centrais. O retorno é o conjunto $M$.
+}
+\end{frame}
+
+% 07b ------------------------------------------------
+% Figura original gerada pelo extrator local: mantenha o nome abaixo.
+\begin{frame}{Fase 1 -- Exemplo de formação de um candidato}
+\centering
+\includegraphics[width=\textwidth,height=6.65cm,keepaspectratio]{img/al_ref_mosaic1.png}
+\note{
+Este exemplo mostra como a heurística combina duas cenas de Alagoas. A LZR apresenta 100\% de pixels válidos, enquanto a LZQ apresenta aproximadamente 78\%.
+\par\medskip
+A imagem de maior validade contém informação em parte da região onde a outra apresenta NoData. Isso evidencia a \textbf{complementaridade espacial}: não basta avaliar isoladamente a cobertura de uma cena; interessa também a contribuição que ela oferece ao conjunto.
+\par\medskip
+A cobertura efetiva orienta a escolha das componentes. A qualidade agrega as condições de validade e nebulosidade e será utilizada na qualificação do mosaico candidato.
+}
+\end{frame}
+
+% 07c ------------------------------------------------
+\begin{frame}{Perturbação dos atributos observacionais}
+\centering
+
+\includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{img/al_ref_mosaic18_sensibilidade.png}
+
+\vspace{2mm}
+
+{\small
+Perturbação aditiva $\mid$
+Amplitudes crescentes $\mid$
+Variabilidade observacional
+}
+
+\fonte{Ilustração espacial dos limites positivos das perturbações Monte Carlo.}
+\note{
+Nesta figura, represento visualmente o efeito de aumentar a nebulosidade de referência, de 22,28\% até 32,28\%, considerando os incrementos de 1, 2,5, 5 e 10 pontos percentuais.
+\par\medskip
+A imagem RGB e a máscara REF servem de base visual. As demais máscaras ilustram os limites positivos de cada amplitude.
+\par\medskip
+No experimento, entretanto, a \textbf{perturbação é escalar e aditiva}: modifico o atributo de cada observação por um sorteio dentro de um intervalo simétrico, não os pixels das imagens. Isso permite investigar a resposta do algoritmo a diferentes magnitudes de incerteza.
+}
+\end{frame}
+
+% 08 ------------------------------------------------
+\begin{frame}{Construção da instância}
+\begin{itemize}
+ \item $M$: conjunto de candidatos; $I(j)$: índices que compõem o mosaico $j$.
+ \item Cobertura incremental estimada $\rightarrow$ \textbf{união geométrica} (sem dupla contagem).
+\end{itemize}
+\[
+ A_j=\frac{\area(M_j)}{\area(A)},\qquad
+ I_{j,k}=\frac{\area(M_j\cap M_k)}{\area(A)}
+\]
+{\centering\small $M_j$: união geométrica das cenas de $I(j)$, restrita à AoI.\par}
+\[
+ Q_j=\frac{1}{|I(j)|}\sum_{i\in I(j)}Q_i,\qquad
+ N_j=\max_{i\in I(j)}N_i,\qquad E_j=A_jQ_j
+\]
+\begin{itemize}
+ \item \textbf{JSON:} catálogo, grupos, composição, métricas e janela temporal.
+ \item Proveniência: cena $\rightarrow$ mosaico $\rightarrow$ variável de decisão.
+\end{itemize}
+\note{
+Com os candidatos formados, construo a instância matemática. Para cada mosaico, identifico suas componentes e utilizo a união geométrica, evitando dupla contagem de áreas sobrepostas. Calculo também a interseção entre pares de mosaicos, normalizada pela AoI.
+\par\medskip
+A qualidade agregada $Q_j$ é a média das qualidades individuais. Para a penalização por nuvens, utilizo o máximo $N_j$ entre as componentes. O benefício $E_j$ resulta do produto da cobertura pela qualidade.
+\par\medskip
+Essas informações são registradas em JSON, preservando a rastreabilidade entre cena, mosaico e variável de decisão.
+}
+\end{frame}
+
+% 09 ------------------------------------------------
+\begin{frame}{Fase 2 -- Modelagem matemática}
+\begin{columns}[T,onlytextwidth]
+\column{.65\textwidth}
+\begin{align*}
+\max\quad &\sum_{j\in M} E_jy_j-\gamma\sum_{j\in M}N_jy_j &&\text{(1)}\\[1mm]
+\text{s.a.}\quad &\sum_{j\in M} y_j\le N_{\max} &&\text{(2)}\\[1mm]
+&\sum_{j\in M(i)}y_j\le1\quad\forall i\in I' &&\text{(3)}\\[1mm]
+&y_j+y_k\le1\quad\forall j<k:\ I_{j,k}<\theta &&\text{(4)}\\[1mm]
+&y_j\in\{0,1\}\quad\forall j\in M &&\text{(5)}
+\end{align*}
+\column{.33\textwidth}
+\small
+\begin{itemize}
+    \item[\textbf{(1)}] Função objetivo: benefício agregado e penalização.
+    \item[\textbf{(2)}] Restrição de cardinalidade.
+    \item[\textbf{(3)}] Restrição de exclusividade das imagens.
+    \item[\textbf{(4)}] Restrição de consistência espacial entre mosaicos.
+    \item[\textbf{(5)}] Domínio binário das variáveis de decisão.
+\end{itemize}
+\end{columns}
+\subtitulo{Resolução}
+ CPLEX; ótimo condicionado a $M$; coerência temporal interna herdada da Fase 1.
+
+\note{
+Atribuo a cada mosaico candidato uma variável binária $y_j$, que indica sua seleção. A função objetivo maximiza o benefício agregado, descontando a penalização por nebulosidade, com $\gamma=0{,}50$.
+\par\medskip
+A primeira restrição limita a cardinalidade a seis mosaicos. A segunda garante \textbf{exclusividade de imagens}: uma mesma observação não pode integrar dois mosaicos selecionados. A terceira estabelece conflitos entre pares cuja sobreposição espacial é inferior a 80\% da AoI.
+\par\medskip
+A compatibilidade temporal interna vem da primeira fase. Resolvo essa formulação com o CPLEX, obtendo a solução ótima para a instância construída.
+}
+\end{frame}
+
+% 10 ------------------------------------------------
+\section{Avaliação experimental}
+\begin{frame}{Análise de sensibilidade}
+\begin{columns}[T,onlytextwidth]
+\column{.38\textwidth}
+\small
+\textbf{Propagação dos atributos}
+\[N_i\longrightarrow Q_i\]
+\[P_i\longrightarrow (Q_i,E_i)\]
+\begin{itemize}
+ \item $N_i$: filtro e qualidade.
+ \item $P_i$: efetividade e centralidade.
+ \item Composição de $M$ e coeficientes.
+ \item Mesmo modelo PLIM.
+ \item Centralidade: variação de limiar (determinística).
+\end{itemize}
+\column{.60\textwidth}
+\subtitulo{Algoritmo 2 -- Monte Carlo}
+\scriptsize
+\algline{1}{\textbf{for} $X\in\{N,P\}$ \textbf{do}}
+\algline{2}{\quad \textbf{for} $\delta\in\{0{,}01;0{,}025;0{,}05;0{,}10\}$ \textbf{do}}
+\algline{3}{\qquad \textbf{for} $s=1,\ldots,30$ \textbf{do}}
+\algline{4}{\qquad\quad Restaurar atributos de $I$ ao REF}
+\algline{5}{\qquad\quad \textbf{for} $i\in I$ \textbf{do}}
+\algline{6}{\qquad\qquad $\varepsilon_i^{(s)}\sim U(-\delta,+\delta)$}
+\algline{7--11}{\qquad\qquad $X_i\leftarrow\min(1,\max(0,X_i+\varepsilon_i^{(s)}))$}
+\algline{12}{\qquad\qquad $Q_i\leftarrow(1-N_i)P_i$, $E_i\leftarrow A_iP_i$}
+\algline{13}{\qquad\quad \textbf{end for}}
+\algline{14}{\qquad\quad Executar Algoritmo 1 e registrar $M$}
+\algline{15--17}{\qquad \textbf{end for}; \textbf{end for}; \textbf{end for}}
+
+\end{columns}
+\note{
+Para investigar a sensibilidade, trabalho separadamente com nebulosidade e validade. A primeira afeta o filtro e a qualidade; a segunda afeta qualidade, cobertura efetiva e elegibilidade da central.
+\par\medskip
+No Algoritmo 2, percorro os dois atributos, as quatro amplitudes e as 30 repetições. A cada repetição, restauro os valores REF. Para cada observação, sorteio uma perturbação uniforme entre menos delta e mais delta. Somo ao atributo e limito o resultado ao intervalo de zero a um.
+\par\medskip
+Recalculo as métricas, executo novamente a heurística e registro a nova instância. Aplico o mesmo PLIM a essas alternativas. A centralidade, por sua vez, é avaliada por variação determinística do limiar.
+}
+\end{frame}
+
+% 11 ------------------------------------------------
+\begin{frame}{Desenho experimental}
+\small
+\textbf{Regiões:} MG-SP-RJ, RS, MT, AL, BA, PI-PE-CE.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule Cenário & Variação & Execuções por região\\\midrule
+REF & Sem perturbação & 1\\
+MC-N & Nuvens: $\pm1;\ \pm2{,}5;\ \pm5;\ \pm10$ p.p. & 30/amplitude\\
+MC-P & Validade: mesmas amplitudes & 30/amplitude\\
+C & Centralidade: 20\%, 30\%, 40\% & 1/limiar (Fase 1)\\\bottomrule
+\end{tabular}
+\end{center}
+\[
+ \underbrace{6}_{\text{regiões}}\times\underbrace{2}_{\text{atributos}}\times\underbrace{4}_{\text{amplitudes}}\times\underbrace{30}_{\text{repetições}}=\boxed{1.440}
+\]
+\begin{itemize}
+ \item Instâncias Monte Carlo resolvidas na Fase 2.
+ \item Controles: $A_i$, $\Delta T_{\max}=5$ dias, $A_M^{\mathrm{alvo}}=85\%$; demais parâmetros fixos em cada análise.
+\end{itemize}
+\note{
+O desenho experimental contempla seis regiões. O cenário REF utiliza os atributos originais. Em MC-N e MC-P, perturbo separadamente a nebulosidade e a validade, com amplitudes de 1, 2,5, 5 e 10 pontos percentuais.
+\par\medskip
+São 30 repetições por amplitude: seis regiões, dois atributos e quatro amplitudes, totalizando 1.440 instâncias Monte Carlo resolvidas pelo PLIM.
+\par\medskip
+Em uma análise separada, avalio a centralidade nos limiares de 20, 30 e 40\%, restrita à primeira fase. Mantenho os demais parâmetros controlados em cada análise.
+}
+\end{frame}
+
+% 12 ------------------------------------------------
+\begin{frame}{Métricas de avaliação}
+\begin{itemize}
+ \item \textbf{Fase 1:} $|M|$, moda, frequência, desvio-padrão e intervalo.
+ \item \textbf{Fase 2:} função objetivo, composições distintas e similaridade estrutural.
+ \item Identidade de um mosaico: conjunto de índices $I(j)$; ordem e IDs locais irrelevantes.
+\end{itemize}
+\subtitulo{Comparação estrutural}
+\[
+ J(U,V)=\frac{|U\cap V|}{|U\cup V|},\qquad
+ S(\mathcal A,\mathcal B)=\max_{\pi\in\mathfrak S_6}\frac{1}{6}\sum_{r=1}^{6}J(U_r,V_{\pi(r)})
+\]
+
+\begin{itemize}
+ \item Emparelhamento ótimo um-para-um; $\binom{30}{2}=435$ pares por cenário.
+ \item Estatísticas descritivas: pares não independentes.
+\end{itemize}
+\note{
+Na primeira fase, avalio a cardinalidade do conjunto de candidatos e sua dispersão. Na segunda, observo a função objetivo, o número de composições distintas e a similaridade estrutural.
+\par\medskip
+Defino a identidade de um mosaico pelo conjunto de imagens que o compõe, independentemente de sua ordem ou identificador local. O índice de Jaccard mede a interseção dividida pela união desses conjuntos.
+\par\medskip
+Para comparar soluções completas, utilizo o \textbf{emparelhamento ótimo um-para-um} que maximiza a similaridade média dos seis pares de mosaicos. As 30 repetições permitem 435 comparações por cenário, analisadas descritivamente.
+}
+\end{frame}
+
+% 13 ------------------------------------------------
+\section{Resultados}
+\begin{frame}{Resultados -- Fase 1: espaço de candidatos}
+\small
+\begin{center}
+\begin{tabular}{@{}lrrr|rrr@{}}
+\toprule
+& \multicolumn{3}{c|}{Monte Carlo: $|M|$} & \multicolumn{3}{c}{Centralidade: $|M|$}\\
+Região & REF & MC-N & MC-P & 20\% & 30\% & 40\%\\\midrule
+MG-SP-RJ & 34 & 32--36 & 33--36 & 69 & 34 & 25\\
+RS & 35 & 34--36 & 33--40 & 42 & 35 & 32\\
+MT & 29 & 27--33 & 29 & 29 & 29 & 29\\
+AL & 18 & 15--23 & 18 & 18 & 18 & 18\\
+BA & 11 & 10--17 & 11 & 11 & 11 & 11\\
+PI-PE-CE & 43 & 39--47 & 43--59 & 43 & 43 & 40\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+ \item MC-N: dispersão regional; AL, 16--19 $\rightarrow$ 15--23.
+ \item MC-P: MT, AL e BA invariáveis; PI-PE-CE, maior dispersão.
+ \item \textbf{Centralidade:} MG-SP-RJ, $69\rightarrow34\rightarrow25$ candidatos; meta de 85\% fixa.
+\end{itemize}
+\note{
+Na primeira fase, observo como as perturbações modificam o tamanho do espaço de candidatos. Em MC-N, a dispersão varia entre regiões: em Alagoas, por exemplo, o intervalo chega a 15 a 23 candidatos na maior amplitude.
+\par\medskip
+Em MC-P, MT, AL e BA preservam a cardinalidade, enquanto PI-PE-CE apresenta maior dispersão.
+\par\medskip
+O efeito mais expressivo da centralidade aparece em MG-SP-RJ: elevar o limiar de 20 para 40\% reduz os candidatos de 69 para 25, mantendo a meta de cobertura em 85\%. A centralidade controla, portanto, a elegibilidade das inicializações e condiciona o espaço de busca.
+}
+\end{frame}
+
+% 14 ------------------------------------------------
+\begin{frame}{Resultados -- Fase 2: comparação regional}
+\small
+\textbf{Cardinalidade:} seis mosaicos nas 1.440 instâncias.
+\begin{center}
+\begin{tabular}{@{}lrrr|rrr@{}}
+\toprule
+& \multicolumn{3}{c|}{MC-N} & \multicolumn{3}{c}{MC-P}\\
+Região & $\bar z$ & Dist. & $\bar S$ & $\bar z$ & Dist. & $\bar S$\\\midrule
+MG-SP-RJ & 4,72 & 30 & 0,491 & 4,79 & 7 & 0,865\\
+RS & 5,93 & 29 & 0,399 & 5,93 & 29 & 0,467\\
+MT & 5,98 & 30 & 0,414 & 5,88 & 29 & 0,570\\
+AL & 4,28 & 26 & 0,638 & 4,09 & 11 & 0,806\\
+BA & 3,83 & 21 & 0,742 & 3,59 & 5 & 0,893\\
+PI-PE-CE & 5,17 & 10 & 0,845 & 4,93 & 22 & 0,788\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+ \item Sensibilidade: atributo $\times$ região.
+ \item RS: variabilidade estrutural; BA: estabilidade relativa em MC-P.
+\end{itemize}
+\note{
+Na segunda fase, todas as 1.440 instâncias resultaram em seis mosaicos. Entretanto, preservar a cardinalidade não significa preservar a identidade das soluções.
+\par\medskip
+Nesta comparação regional, o RS em MC-N apresenta 29 composições distintas e similaridade média de 0,399. Em contraste, BA em MC-P apresenta cinco composições distintas e similaridade de 0,893.
+\par\medskip
+A resposta às perturbações depende tanto do atributo quanto da região. O valor objetivo, o número de estruturas distintas e a similaridade oferecem perspectivas complementares sobre a estabilidade da decisão.
+}
+\end{frame}
+
+\begin{frame}{Resultados -- Fase 2: casos representativos}
+\small
+\textbf{Estabilidade quantitativa $\times$ estrutural}\par
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule & $\pm1$ & $\pm2{,}5$ & $\pm5$ & $\pm10$\\\midrule
+\multicolumn{5}{@{}l}{\textbf{RS -- MC-N} (REF: $z=5{,}94$)}\\
+Função objetivo (média) & 5,94 & 5,94 & 5,94 & 5,93\\
+Composições distintas & 30 & 30 & 30 & 29\\
+Similaridade (média) & 0,437 & 0,403 & 0,383 & 0,399\\\midrule
+\multicolumn{5}{@{}l}{\textbf{MT -- MC-P} (REF: $z=5{,}95$)}\\
+Função objetivo (média) & 5,93 & 5,91 & 5,90 & 5,88\\
+Composições distintas & 2 & 16 & 21 & 29\\
+Similaridade (média) & 0,989 & 0,785 & 0,660 & 0,570\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+ \item RS: objetivo quase constante $\times$ baixa similaridade.
+ \item MT: $|M|=29$ em MC-P $\times$ composição final variável.
+\end{itemize}
+\note{
+Destaco dois casos. No RS, ao perturbar nebulosidade, a função objetivo média permanece próxima de 5,94, mas a similaridade varia entre aproximadamente 0,38 e 0,44. Mesmo na menor amplitude, as 30 soluções possuem composições distintas.
+\par\medskip
+Em MT, ao perturbar a validade, o número de candidatos permanece em 29. Contudo, as composições distintas aumentam de duas para 29 e a similaridade diminui de 0,989 para 0,570.
+\par\medskip
+Esses resultados evidenciam a distinção entre \textbf{estabilidade quantitativa e estabilidade estrutural}: nem uma função objetivo próxima nem uma cardinalidade constante garantem a preservação das decisões.
+}
+\end{frame}
+
+% 14b ------------------------------------------------
+% Figura integral, sem recortes, sem colunas e sem apêndice.
+\begin{frame}[plain]
+\centering
+\includegraphics[width=\paperwidth,height=8.15cm,keepaspectratio]{img/al_ref_mc_cloud_05pp_rep10_20.png}\par
+\vspace{0.5mm}
+{\scriptsize
+\textcolor[HTML]{24765A}{\textbf{Verde:}} composição preservada (REF)\quad
+\textcolor[HTML]{A85B17}{\textbf{Laranja:}} mesma data, composição alterada\par
+\textbf{Preto:} seleção ausente na REF\quad
+\textcolor{gray}{\textbf{Cinza:}} não selecionado\quad Cxx: identificadores das cenas.\par}
+\note{
+Aqui apresento a referência de Alagoas e duas realizações independentes de MC-N, ambas com amplitude de cinco pontos percentuais.
+\par\medskip
+O verde identifica as composições preservadas em relação à REF. O laranja indica a mesma data com alteração de componentes; preto indica uma seleção ausente na referência, e cinza representa ausência de seleção naquela coluna. Os códigos Cxx identificam as cenas.
+\par\medskip
+As três instâncias possuem 18 candidatos e seis selecionados. Cada repetição preserva quatro mosaicos da REF. As similaridades com a referência são 0,667 e 0,722. Apesar da proximidade entre as funções objetivo das repetições, há substituições parciais e integrais de mosaicos.
+}
+\end{frame}
+
+% 14c ------------------------------------------------
+\begin{frame}{AL -- Sensibilidade estrutural e redundância temporal}
+\small
+\subtitulo{MC-N $\pm5$ p.p. -- comparação estrutural}
+\begin{itemize}
+ \item REF $\times$ Rep. 10 $\times$ Rep. 20: 18 candidatos; 6 selecionados.
+ \item Rep. 10 $\times$ Rep. 20: $S=0{,}556$; diferença relativa da FO $\approx0{,}093\%$.
+ \item Substituição parcial e integral de componentes; coeficientes perturbados.
+\end{itemize}
+\subtitulo{12/12/2024 -- aquisição \textit{tandem} S2A/S2C}
+\begin{itemize}
+ \item Calibração radiométrica cruzada (MSI): 29/10--19/12/2024.
+ \item Órbita relativa R009; defasagem de 30 s; quatro produtos em duas tiles.
+ \item Exclusividade por identificador; compatibilidade temporal intramosaico.
+ \item \textbf{REF: 6 mosaicos, 5 datas distintas} -- redundância temporal.
+ \item Limitação: ausência de separação temporal mínima intermosaicos.
+\end{itemize}
+\fonte{\href{https://doi.org/10.3390/rs18091387}{Clerc et al. (2026), Remote Sensing, 18(9), 1387}; \href{https://dataspace.copernicus.eu/news/2026-4-21-sentinel-2c-reprocessing-tandem-data-sentinel-2a}{Copernicus CDSE (21/04/2026)}; resultados REF/AL}
+\note{
+Entre as repetições 10 e 20, a diferença relativa da função objetivo é de apenas 0,093\%, enquanto a similaridade estrutural é 0,556. Os coeficientes são próprios de cada instância.
+\par\medskip
+Na referência, há uma particularidade em 12 de dezembro de 2024. Durante a campanha \textit{tandem}, o Sentinel-2A e o Sentinel-2C observaram a mesma região com 30 segundos de diferença, para calibração radiométrica cruzada. Isso disponibilizou quatro produtos em duas tiles da órbita R009.
+\par\medskip
+Os dois mosaicos respeitam a exclusividade e a compatibilidade temporal interna. Entretanto, a referência possui seis mosaicos e cinco datas distintas, pois o modelo não impõe separação temporal mínima entre mosaicos.
+}
+\end{frame}
+
+% 15 ------------------------------------------------
+\begin{frame}{Discussão}
+\begin{itemize}
+ \item \textbf{Construção da instância:} centralidade e filtros condicionam o espaço de alternativas.
+ \item \textbf{Propagação:} $N_i,P_i\rightarrow M$ e coeficientes $\rightarrow$ decisão.
+ \item $|M|$ constante $\neq$ composição preservada (MT).
+ \item Valor objetivo próximo $\neq$ composição preservada (RS).
+ \item \textbf{Limite superior:} $z\le N_{\max}=6$; alternativas substituíveis.
+ \item Sensibilidade dependente do atributo e da região.
+\end{itemize}
+\subtitulo{Implicação computacional}
+ Avaliar a estabilidade da decisão requer observar a instância, o desempenho e a composição da solução.
+
+\note{
+Os resultados mostram que a centralidade e os filtros condicionam a construção da instância. As perturbações propagam-se pelos atributos e métricas até os candidatos e os coeficientes do PLIM, podendo modificar a decisão.
+\par\medskip
+O caso de MT demonstra que o tamanho do espaço de candidatos não descreve sua estrutura. O RS demonstra que valores objetivos próximos podem estar associados a alternativas estruturalmente distintas.
+\par\medskip
+Como o benefício por mosaico é limitado a um e a cardinalidade máxima é seis, o objetivo possui limite superior de seis. A proximidade desse limite, contudo, não demonstra equivalência entre soluções. A avaliação deve considerar simultaneamente instância, desempenho e composição.
+}
+\end{frame}
+
+% 16 ------------------------------------------------
+\section{Conclusão}
+\begin{frame}{Considerações finais}
+
+\begin{itemize}
+
+    \item \textbf{Decomposição do problema:} redução do espaço
+    combinatório pela construção heurística de candidatos.
+
+    \item \textbf{Otimalidade:} seleção ótima sobre o conjunto
+    de candidatos gerados.
+
+    \item \textbf{Centralidade:} influência do limiar sobre
+    a cardinalidade do conjunto de candidatos.
+
+    \item \textbf{Sensibilidade paramétrica:} propagação das
+    perturbações dos parâmetros de entrada à construção
+    da instância e à decisão combinatória.
+
+    \item \textbf{Estabilidade estrutural:} identificação de
+    soluções combinatoriamente distintas com valores
+    objetivos próximos.
+
+\end{itemize}
+
+\end{frame}
+
+% Encerramento ------------------------------------------------
+\begin{frame}[plain]
+\centering
+
+{\color{artblue}\Huge\bfseries Obrigado pela atenção.}
+
+\vspace{10mm}
+
+\logoscentrais\par
+
+\vspace{3mm}
+
+{\small PPGI -- Instituto de Computação -- UFAL}
+
+\end{frame}
+\end{document}
